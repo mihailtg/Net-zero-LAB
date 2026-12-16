@@ -76,8 +76,8 @@ test('six-region poster retains the verified 2024 set, while roster poster share
   near(regional.total, 6462.515);
   const roster = find('company-landscape').data;
   assert.deepEqual(roster.companyIds, Data.createCompanyRoster().map((company) => company.id));
-  assert.equal(roster.companyIds.length, 56);
-  assert.equal(roster.registry2025Count, 52);
+  assert.equal(roster.companyIds.length, 57);
+  assert.equal(roster.registry2025Count, 53);
   assert.equal(roster.verifiedCount, 20);
   assert.equal(roster.supplementalCount, 3);
   assert.match(find('six-regions').note, /not a complete regional/);

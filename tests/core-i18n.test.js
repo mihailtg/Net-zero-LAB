@@ -154,16 +154,16 @@ test('every active company description and project note is translated without ch
 test('overview employment uses 2025 operator totals without double-counting sites and translates its coverage', () => {
   const { context, html, nodes, run } = environment();
   ['cluster-data.js', 'app.js'].forEach(name => run(read(name)));
-  assert.deepEqual(JSON.parse(run('JSON.stringify(getEmploymentSummary2025())')), { total: 19493, knownOperators: 45, missingOperators: 9 });
+  assert.deepEqual(JSON.parse(run('JSON.stringify(getEmploymentSummary2025())')), { total: 19493, knownOperators: 45, missingOperators: 10 });
   const value = element('div'); value.id = 'dashboardEmployeesValue';
   const coverage = element('div'); const card = element('div');
   nodes.set('dashboardEmployeesValue', value); nodes.set('dashboardEmployeesCoverage', coverage); nodes.set('dashboardEmployeesCard', card);
   context.updateEmploymentKpi();
   assert.equal(value.getAttribute('data-target'), '19493');
   assert.equal(value.textContent.replace(/\D/g, ''), '19493');
-  assert.equal(coverage.textContent, '45 operators with data · 9 without data');
+  assert.equal(coverage.textContent, '45 operators with data · 10 without data');
   html.setAttribute('data-lang', 'bg'); context.updateEmploymentKpi();
-  assert.equal(coverage.textContent, '45 оператора с данни · 9 без данни');
+  assert.equal(coverage.textContent, '45 оператора с данни · 10 без данни');
   assert.match(card.getAttribute('title'), /всеки оператор се брои веднъж/);
   assert.doesNotMatch(read('index.html'), /data-target="12850"|5\.22% of industrial workforce/);
 });
@@ -240,8 +240,8 @@ test('Company Profiles contains the exact active cluster roster and opens a sour
   const profiles = JSON.parse(run('JSON.stringify(companies)'));
   const participants = Array.from(context.ClusterData.createCompanyRoster());
   assert.deepEqual(profiles.map((profile) => [profile.id, profile.name]), participants.map((company) => [company.id, company.company]));
-  assert.equal(profiles.length, 56);
-  assert.equal(new Set(profiles.map((profile) => profile.id)).size, 56);
+  assert.equal(profiles.length, 57);
+  assert.equal(new Set(profiles.map((profile) => profile.id)).size, 57);
   assert.equal(profiles.filter((profile) => profile.baselineOnly).length, 47);
   assert.ok(profiles.every((profile) => profile.id !== 'svilosa'));
   assert.equal(run('companies.find(profile => profile.id === "agropolychim").description === COMPANY_PROFILE_DETAILS.find(profile => profile.id === "agropolychim").description'), true);
@@ -254,7 +254,7 @@ test('Company Profiles contains the exact active cluster roster and opens a sour
   nodes.set(modal.id, modal);
   nodes.set('companyModal', { classList: { add() {}, remove() {} } });
   context.renderCompanyGrid();
-  assert.equal((grid.innerHTML.match(/class="company-card"/g) || []).length, 56);
+  assert.equal((grid.innerHTML.match(/class="company-card"/g) || []).length, 57);
   assert.doesNotMatch(grid.innerHTML, /\[object Object\]|undefined|svilosa/i);
   assert.doesNotMatch(grid.innerHTML, /co-maturity|mat-advanced|mat-early|Not assessed|Best-in-class/);
   assert.ok(profiles.every(profile => !Object.hasOwn(profile, 'maturity')));
@@ -272,6 +272,37 @@ test('Company Profiles contains the exact active cluster roster and opens a sour
       assert.match(modal.innerHTML, /sector-level options, not confirmed company commitments/);
     }
   }
+});
+
+test('Zaharni Zavodi can be found by either name and company ID, with a sourced bilingual project and ETS history', () => {
+  const { context, nodes, run, html } = environment();
+  ['cluster-data.js', 'app.js'].forEach(name => run(read(name)));
+  const grid = { innerHTML: '' };
+  const modal = { innerHTML: '' };
+  nodes.set('companyGrid', grid);
+  nodes.set('modalBody', modal);
+  nodes.set('companyModal', { classList: { add() {}, remove() {} } });
+  for (const search of ['Захарни заводи АД', 'Захарни заводи Етанол', 'Zaharni Zavodi AD', '104051737']) {
+    context.filterCompanyProfiles('all', search);
+    assert.equal((grid.innerHTML.match(/class="company-card"/g) || []).length, 1);
+    assert.match(grid.innerHTML, /zaharni-zavodi/);
+  }
+  context.openCompanyModal('zaharni-zavodi');
+  assert.match(modal.innerHTML, /early 2027/);
+  assert.match(modal.innerHTML, /2020<\/th><td>34,882<\/td><td>22,027/);
+  assert.match(modal.innerHTML, /2024<\/th><td>29,243<\/td><td>24,959/);
+  assert.match(modal.innerHTML, /2025<\/th><td>22,477<\/td><td>17,422/);
+  html.setAttribute('data-lang', 'bg');
+  context.filterCompanyProfiles('ethanol', '');
+  assert.match(grid.innerHTML, /Захарни заводи Етанол АД/);
+  assert.match(grid.innerHTML, /Горна Оряховица/);
+  context.openCompanyModal('zaharni-zavodi');
+  assert.match(modal.innerHTML, /началото на 2027 г/);
+  assert.match(modal.innerHTML, /13 MW/);
+  assert.match(modal.innerHTML, /zaharnizavodi\.com\/tsentrala-na-biomasa/);
+  assert.match(modal.innerHTML, /riosvt\.org/);
+  assert.match(modal.innerHTML, /zenodo\.24013118/);
+  assert.doesNotMatch(modal.innerHTML, /\[object Object\]|undefined/);
 });
 
 test('company employment translates both ways while preserving the open profile and activity filter', () => {

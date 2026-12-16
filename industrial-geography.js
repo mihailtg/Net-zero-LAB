@@ -232,6 +232,10 @@
   function operatorName(company) {
     return I18n?.getLanguage?.() === 'bg' && company.companyBg ? company.companyBg : company.installationName || company.company;
   }
+  function operatorLocality(company) {
+    const { locality, localityBg } = company.geography;
+    return localize(copy(locality, localityBg || locality));
+  }
   function recordNumber(company) { return company.displayYear === 2025 ? company.displayOrder : company.etsRank2024; }
 
   function sectorSummary(companies) {
@@ -519,10 +523,10 @@
         customdata: members.map((company) => [
           recordNumber(company),
           operatorName(company),
-          company.geography.locality,
-          company.geography.district,
+          operatorLocality(company),
+          localize(company.geography.district),
           getRegionName(company.geography.regionId),
-          company.specificSector,
+          localize(company.mainActivity || company.specificSector),
           emissionsLabel(company),
         ]),
         hovertemplate: `<b>#%{customdata[0]} %{customdata[1]}</b><br>${t('geo.location')}: %{customdata[2]}, %{customdata[3]}<br>${t('geo.region')}: %{customdata[4]}<br>${t('geo.specificSector')}: %{customdata[5]}<br>${t('geo.verifiedEmissions')}: %{customdata[6]} kt CO2e<extra></extra>`,
@@ -614,7 +618,7 @@
           operatorName(company),
           getSectorName(company.clusterSector),
           getRegionName(company.geography.regionId),
-          company.geography.locality,
+          operatorLocality(company),
           emissionsLabel(company),
           numberFormat(company.displayYear === 2025 ? emissionsValue(company) / Math.max(sumEmissions(analyticalCompanies), 1) * 100 : Number(company.industrialShare2024 || 0), { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
         ]),

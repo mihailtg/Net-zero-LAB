@@ -223,22 +223,22 @@ test('render builds both Plotly views without undefined values', async () => {
     assert.match(nodes.industrialGeographyGrid.innerHTML, /By default they are excluded from emission clusters/);
     assert.doesNotMatch(nodes.industrialGeographyGrid.innerHTML, /undefined|NaN/);
     assert.equal(calls.length, 2);
-    assert.equal(calls[0].traces.filter((trace) => trace.meta?.analysisIncluded).reduce((sum, trace) => sum + trace.x.length, 0), 53);
+    assert.equal(calls[0].traces.filter((trace) => trace.meta?.analysisIncluded).reduce((sum, trace) => sum + trace.x.length, 0), 54);
     assert.equal(calls[0].traces.filter((trace) => trace.meta?.contextOnly).reduce((sum, trace) => sum + trace.x.length, 0), 28);
-    assert.equal(calls[1].traces.reduce((sum, trace) => sum + trace.x.length, 0), 53);
+    assert.equal(calls[1].traces.reduce((sum, trace) => sum + trace.x.length, 0), 54);
 
     Geography.setIncludeContextInClusters(true);
     assert.equal(Geography.getIncludeContextInClusters(), true);
     assert.match(nodes.industrialGeographyGrid.innerHTML, /data-geo-context-clusters checked/);
     assert.equal(calls.length, 4);
-    assert.equal(calls[3].traces.reduce((sum, trace) => sum + trace.x.length, 0), 81);
+    assert.equal(calls[3].traces.reduce((sum, trace) => sum + trace.x.length, 0), 82);
     assert.equal(calls[3].traces.filter((trace) => trace.meta?.contextOnly).reduce((sum, trace) => sum + trace.x.length, 0), 28);
 
     Geography.setClusterMode('region');
     assert.equal(Geography.getClusterMode(), 'region');
     assert.equal(calls.length, 6);
     assert.equal(calls[5].layout.annotations.length, 6);
-    assert.equal(calls[5].traces.reduce((sum, trace) => sum + trace.x.length, 0), 81);
+    assert.equal(calls[5].traces.reduce((sum, trace) => sum + trace.x.length, 0), 82);
 
     assert.match(nodes.industrialGeographyGrid.innerHTML, /data-geo-context-visible checked/);
     const kpis = nodes.industrialGeographyGrid.innerHTML.match(/<div class="industrial-geo-kpis"[\s\S]*?<\/div>\s*<\/div>/)[0];
@@ -246,7 +246,7 @@ test('render builds both Plotly views without undefined values', async () => {
     assert.equal(Geography.getContextVisible(), false);
     assert.equal(calls[6].traces.filter(trace => trace.meta?.contextOnly).length, 0);
     assert.equal(calls[7].traces.filter(trace => trace.meta?.contextOnly).length, 0);
-    assert.equal(calls[7].traces.reduce((sum, trace) => sum + trace.x.length, 0), 53);
+    assert.equal(calls[7].traces.reduce((sum, trace) => sum + trace.x.length, 0), 54);
     assert.equal(infrastructureCalls.at(-1).contextInstallations.length, 0);
     assert.ok(nodes.industrialGeographyGrid.innerHTML.includes(kpis));
     assert.doesNotMatch(nodes.industrialGeographyGrid.innerHTML, /class="industrial-geo-context-legend"/);
@@ -254,6 +254,10 @@ test('render builds both Plotly views without undefined values', async () => {
 
     currentLanguage = 'bg';
     Geography.setClusterMode('activity');
+    const plant = calls.at(-2).traces.filter(trace => trace.meta?.analysisIncluded)
+      .flatMap(trace => trace.customdata).find(point => point[1] === 'Захарни заводи Етанол АД');
+    assert.equal(plant[2], 'Горна Оряховица');
+    assert.equal(plant[5], 'Зърнен етанол и фураж DDGS');
     assert.equal(Geography.getContextVisible(), false);
     assert.match(nodes.industrialGeographyGrid.innerHTML, /Показвай допълнителния ETS контекст/);
     assert.equal(calls.at(-2).traces.filter(trace => trace.meta?.contextOnly).length, 0);

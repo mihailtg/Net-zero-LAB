@@ -4,7 +4,7 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis, function createCompanyRegistry() {
   'use strict';
-  // Values supplied by the project owner. Null is an empty report cell, never zero.
+  // Project data supplemented by the cited EUTL records. Null means missing data.
   const ACTIVITIES = {
     soda: ['Soda ash and sodium bicarbonate', 'Сода и натриев бикарбонат', 'Chemicals'],
     refining: ['Oil refining', 'Нефтопреработване', 'Chemicals'],
@@ -21,6 +21,7 @@
     wool: ['Mineral wool', 'Минерална вата', 'Mineral Materials'],
     pulp: ['Pulp', 'Целулоза', 'Other Manufacturing'],
     paper: ['Paper or cardboard', 'Хартия или картон', 'Other Manufacturing'],
+    ethanol: ['Grain ethanol and DDGS animal feed', 'Зърнен етанол и фураж DDGS', 'Other Manufacturing'],
   };
   const rows = [
     ['solvay', 'Solvay Sodi JSCo', 'Солвей Соди АД', 'soda', 1853803, 1160502],
@@ -76,6 +77,8 @@
     ['keram-invest', 'KERAM INVEST AD', 'Керам Инвест АД', 'ceramics', null, 1412],
     ['rodna-industria-91', 'Rodna Industria 91', 'Родна индустрия-91 ЕООД', 'ceramics', 0, 252],
     ['nikom-97', 'Nikom 97', 'Ником 97 АД', 'ceramics', null, 157],
+    // EUTL, installation BG_45, compliance.csv · https://doi.org/10.5281/zenodo.24013118
+    ['zaharni-zavodi', 'Zaharni Zavodi Ethanol AD', 'Захарни заводи Етанол АД', 'ethanol', 22477, 17422],
   ];
   // Settlement/industrial-zone centres, not surveyed installation coordinates.
   // Ambiguous multi-site operators stay in the directory pending a site identifier.
@@ -110,6 +113,7 @@
     'casting-forging': ['Radomir', 'Радомир', 'Pernik', 'BG41', 42.54, 22.96, 'https://bami.bg/media/docs/godishnik_2016_eng.pdf'],
     'keram-invest': ['Sliven', 'Сливен', 'Sliven', 'BG34', 42.68, 26.33, 'https://stz.riew.gov.bg/files/File/План%20за%20контролна%20дейност%202025%20г.pdf'],
     'nikom-97': ['Gorna Oryahovitsa', 'Горна Оряховица', 'Veliko Tarnovo', 'BG32', 43.13, 25.70, 'https://www.riosvt.org/compleksni/'],
+    'zaharni-zavodi': ['Gorna Oryahovitsa', 'Горна Оряховица', 'Veliko Tarnovo', 'BG32', 43.1378, 25.71325, 'https://zaharnizavodi.com/'],
     'tamara-2009': ['Opitsvet', 'Опицвет', 'Sofia', 'BG41', 42.88, 23.11, 'https://www.riew-sofia.org/index.php/8-2014-02-03-02-29-00/359-2014-05-27-08-19-41'],
     'vos-ceramics': ['Straldzha', 'Стралджа', 'Yambol', 'BG34', 42.580740, 26.693045, 'https://vosceramics.com/en/contacts/'],
     'rodna-industria-91': ['Popovo', 'Попово', 'Targovishte', 'BG33', 43.35, 26.23, 'https://riosv-shumen.eu/documents/files/Regionalen_doklad_2020.pdf'],
@@ -125,6 +129,7 @@
     keraminzhenering: ['KERAMINGENERING — KZ Bagrentsi branch', 'Кераминженеринг — клон КЗ Багренци'],
     'casting-forging': ['RADOMIR METAL INDUSTRIES', 'Радомир Метал Индъстрийз'],
     'keram-invest': ['KERAM INVEST AD — Sliven', 'Керам Инвест АД — Сливен'],
+    'zaharni-zavodi': ['Zaharni Zavodi AD', 'Захарни заводи АД'],
   };
   // Employment is an operator-level figure, separate from installation-level ETS data.
   const DIRECT_EMPLOYEES_2025 = Object.freeze({
@@ -141,6 +146,7 @@
     'industrial-solutions': null, polysan: 1, 'tamara-2009': null,
     'belovo-paper': null, keraminzhenering: null, 'casting-forging': 51,
     'vos-ceramics': 33, 'keram-invest': null, 'rodna-industria-91': 2, 'nikom-97': 4,
+    'zaharni-zavodi': null,
   });
   const STAFF_OPERATOR_IDS = Object.freeze({
     'ba-glass-plovdiv': 'ba-glass', 'ba-glass-sofia': 'ba-glass',

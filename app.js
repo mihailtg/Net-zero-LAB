@@ -1783,6 +1783,71 @@ const COMPANY_PROFILE_DETAILS = [
     tags:['1.A.2.c','Agrochemicals','Responsible Care','Fit for 55'],
     netZeroLab:'Official invitation sent for Net-Zero Lab participation (March 2026).',
     challenge:'Small scale limits investment capacity. Pesticide chemistry has inherent VOC and hazardous material challenges.'
+  },
+  {
+    id: 'zaharni-zavodi',
+    eik: '104051737',
+    description: {
+      bg: '„Захарни заводи Етанол“ АД (до 2025 г. „Захарни заводи“ АД) произвежда етилов алкохол от зърно и високопротеинов фураж DDGS. Заводът на ул. „Свети княз Борис I“ № 29 в Горна Оряховица има капацитет за 60 000 литра спирт на денонощие.',
+      en: 'Zaharni Zavodi Ethanol AD, known as Zaharni Zavodi AD until 2025, produces grain ethanol and high-protein DDGS animal feed. The plant at 29 Sveti Knyaz Boris I Street in Gorna Oryahovitsa can produce 60,000 litres of alcohol per day.',
+    },
+    // Installation BG_45, EUTL snapshot of 6 November 2026. The current year comes from the shared registry.
+    etsHistory: [
+      { year: 2020, verifiedT: 34882, freeEua: 22027 },
+      { year: 2021, verifiedT: 32341, freeEua: 22572 },
+      { year: 2022, verifiedT: 56429, freeEua: 17307 },
+      { year: 2023, verifiedT: 45131, freeEua: 21348 },
+      { year: 2024, verifiedT: 29243, freeEua: 24959 },
+    ],
+    emissions: {
+      bg: 'Етанол и DDGS през 2025 г. · 8 800 т от въглища и 6 200 т от природен газ по данни на дружеството',
+      en: 'Ethanol and DDGS in 2025 · 8,800 t from coal and 6,200 t from natural gas, reported by the company',
+    },
+    turnover: {
+      bg: '69,736 млн. лв. за 2024 г. преди преструктурирането',
+      en: 'BGN 69.736 million in 2024 before restructuring',
+    },
+    initiatives: [
+      {
+        bg: 'Дружеството планира да пусне парова централа на биомаса в началото на 2027 г. Инвестицията е 4 млн. евро. Новият котел с входяща топлинна мощност 13 MW ще произвежда до 16 тона пара на час за завода за спирт и ще замени въглищата.',
+        en: 'The company plans to commission a €4 million biomass steam plant in early 2027. The boiler will replace coal and supply up to 16 tonnes of steam per hour to the distillery at a thermal input of 13 MW.',
+      },
+      {
+        bg: 'Проектът предвижда дървесен чипс, слънчогледови пелети и до 20% DDGS в смесите. През септември 2026 г. РИОСВ – Велико Търново реши, че при изпълнение на поставените условия не е необходима ОВОС за котела.',
+        en: 'Planned fuels include wood chips, sunflower pellets and up to 20% DDGS in blends. In September 2026 the regional environmental inspectorate determined that the boiler project did not require a full environmental impact assessment, subject to conditions.',
+      },
+      {
+        bg: 'През август 2026 г. РИОСВ публикува решение и за отделен проект на дружеството за фотоволтаична централа с мощност 900 kW в Горна Оряховица.',
+        en: 'In August 2026 the inspectorate published a decision on a separate proposal for a 900 kW solar plant in Gorna Oryahovitsa.',
+      },
+    ],
+    pathways: [
+      { bg: 'Замяна на въглищата с биомаса', en: 'Coal replacement with biomass' },
+      { bg: 'Слънчева енергия', en: 'Solar power' },
+    ],
+    tags: [
+      { bg: 'Биомаса · 13 MW', en: 'Biomass · 13 MW' },
+      { bg: 'Планиран пуск · 2027', en: 'Planned start · 2027' },
+      'EU ETS · BG-45',
+    ],
+    ets: {
+      bg: 'Инсталация BG-45 · разрешително BG-P54 · изгаряне на горива. Таблицата обхваща цялата инсталация. Данните на дружеството за етанола и DDGS са за част от производството и не се прибавят към общите емисии.',
+      en: 'Installation BG-45 · permit BG-P54 · combustion of fuels. The table covers the whole installation. The fuel figures for ethanol and DDGS cover part of production and must not be added to the total.',
+    },
+    challenge: {
+      bg: 'Да се проследят датата на пуска, спирането на въглищата, делът на биомасата в горивата и промяната във верифицираните емисии спрямо 2025 г.',
+      en: 'Track the commissioning date, coal phase-out, biomass share of fuel use and the change in verified emissions compared with 2025.',
+    },
+    sources: [
+      { name: { bg: 'Захарни заводи · парова централа на биомаса, 24.04.2026 г.', en: 'Zaharni Zavodi · biomass steam plant, 24 April 2026' }, url: 'https://zaharnizavodi.com/tsentrala-na-biomasa/' },
+      { name: { bg: 'РИОСВ – Велико Търново · решение ВТ-29-ПР/2026 за котела (PDF)', en: 'Regional environmental inspectorate · boiler decision VT-29-PR/2026 (PDF)' }, url: 'https://www.riosvt.org/wp-content/uploads/2026/09/%D0%A0%D0%B5%D1%88%D0%B5%D0%BD%D0%B8%D0%B5-%D0%92%D0%A2-29-%D0%9F%D0%A0-2026.pdf' },
+      { name: { bg: 'РИОСВ – Велико Търново · решение ВТ-23-ПР/2026 за фотоволтаичната централа', en: 'Regional environmental inspectorate · solar plant decision VT-23-PR/2026' }, url: 'https://www.riosvt.org/ovos/precenki/ovos2026/' },
+      { name: { bg: 'EU ETS · емисии и квоти за BG_45 към 06.11.2026 г.', en: 'EU ETS · emissions and allowances for BG_45 as of 6 November 2026' }, url: 'https://doi.org/10.5281/zenodo.24013118' },
+      { name: { bg: 'Захарни заводи · производство на етанол', en: 'Zaharni Zavodi · ethanol production' }, url: 'https://zaharnizavodi.com/biznes-divizii/etanol-i-ddgs/etanol/' },
+      { name: { bg: 'Захарни заводи · преструктуриране през 2025 г.', en: 'Zaharni Zavodi · restructuring in 2025' }, url: 'https://zaharnizavodi.com/zz-in-two-separate-business-units/' },
+      { name: { bg: 'Търговски регистър · годишен финансов отчет за 2024 г. (PDF)', en: 'Commercial Register · 2024 annual financial statements (PDF)' }, url: 'https://portal.registryagency.bg/CR/api/Documents/2090ea9b441c48e5966af1a84fe72ad0#page=81' },
+      { name: { bg: 'История на наименованието на дружеството', en: 'Company name history' }, url: 'https://papagal.bg/eik/104051737/9687' },
+    ],
   }
 ];
 
@@ -1843,7 +1908,6 @@ const companies = (ClusterData.createCompanyRoster || ClusterData.createDefaultC
     staffOperatorId: company.staffOperatorId,
     staffSharedAcrossSites: company.staffSharedAcrossSites === true,
     baselineOnly: !details,
-    sources: baseline.sources,
   };
 });
 
@@ -1880,13 +1944,17 @@ function filterCompanyProfiles(activity, search) {
   }
 }
 function companyRegistryTable(co) {
+  const history = co.etsHistory ?? (Number.isFinite(co.emissions2024Kt)
+    ? [{ year: 2024, verifiedT: co.emissions2024Kt * 1000, freeEua: null }]
+    : []);
   return `<div class="modal-section"><div class="modal-section-title">${registryCopy('Emissions and free allowances', 'Емисии и безплатни квоти')}</div>
     <p class="modal-text"><strong>${registryCopy('Main activity', 'Основна дейност')}:</strong> ${companyProfileHtml(co.mainActivity || co.sector)}</p>
     <div class="company-registry-scroll"><table class="company-registry-table"><thead><tr><th>${registryCopy('Year', 'Година')}</th><th>${registryCopy('Verified emissions (t CO₂e)', 'Верифицирани емисии (t CO₂e)')}</th><th>${registryCopy('Free allowances (EUA)', 'Безплатни квоти (EUA)')}</th></tr></thead><tbody>
-    ${Number.isFinite(co.emissions2024Kt) ? `<tr><th>2024</th><td>${registryNumber(co.emissions2024Kt * 1000, 3)}</td><td>${registryNumber(null)}</td></tr>` : ''}
+    ${history.map(row => `<tr><th>${row.year}</th><td>${registryNumber(row.verifiedT, 3)}</td><td>${registryNumber(row.freeEua)}</td></tr>`).join('')}
     <tr><th>2025</th><td>${registryNumber(co.verifiedEmissions2025T)}</td><td>${registryNumber(co.freeAllowances2025Eua)}</td></tr></tbody></table></div>
     <p class="modal-text company-registry-note">${registryCopy('Source', 'Източник')}: <a href="${ClusterData.ETS_REGISTRY_URL}" target="_blank" rel="noopener noreferrer">${registryCopy('European Commission · EU ETS Union Registry', 'Европейска комисия · Регистър на Съюза по EU ETS')}</a> · 2025. ${registryCopy('Empty cells mean no data; reported zeros are retained. One EUA corresponds to one tonne CO₂e.', 'Празните клетки означават липса на данни; отчетените нули са запазени. Една EUA съответства на един тон CO₂e.')}</p>
     ${co.registryOperatorName ? `<p class="modal-text">${registryCopy('Operator in the register', 'Оператор в регистъра')}: ${escapeHtml(co.registryOperatorName)}</p>` : ''}
+    ${co.eik ? `<p class="modal-text">${registryCopy('Company ID', 'ЕИК')}: ${escapeHtml(co.eik)}</p>` : ''}
     ${co.registryInstallation ? `<p class="modal-text">${registryCopy('Installation in the register', 'Инсталация в регистъра')}: ${companyProfileHtml(co.registryInstallation)}</p>` : ''}
     ${co.geography?.sourceUrl ? `<p class="modal-text"><a href="${escapeHtml(co.geography.sourceUrl)}" target="_blank" rel="noopener noreferrer">${registryCopy('Location source', 'Източник за местоположението')}</a></p>` : ''}
     </div>`;
@@ -1907,7 +1975,8 @@ function renderCompanyGrid() {
   }
   const query = companyProfileSearch.trim().toLocaleLowerCase();
   const filtered = companies.filter(co => (currentCompanyActivityFilter === 'all' || co.mainActivityId === currentCompanyActivityFilter)
-    && (!query || `${co.name} ${co.nameBg || ''} ${companyProfileText(co.mainActivity)} ${companyProfileText(co.location)}`.toLocaleLowerCase().includes(query)));
+    && (!query || [co.name, co.nameBg, co.registryInstallation?.en, co.registryInstallation?.bg, co.eik,
+      companyProfileText(co.mainActivity), companyProfileText(co.location)].join(' ').toLocaleLowerCase().includes(query)));
   grid.innerHTML = filtered.map(co => `
     <div class="company-card" onclick="openCompanyModal('${co.id}')">
       <div class="co-header">

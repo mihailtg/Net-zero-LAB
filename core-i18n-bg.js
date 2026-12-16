@@ -972,6 +972,7 @@
   "Beli Izvor": "Бели извор",
   "Targovishte": "Търговище",
   "Plovdiv": "Пловдив",
+  "Veliko Tarnovo": "Велико Търново",
   "Razgrad": "Разград",
   "Puklina": "Пуклина",
   "Pernik": "Перник",

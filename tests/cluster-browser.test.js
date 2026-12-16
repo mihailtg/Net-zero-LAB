@@ -234,7 +234,7 @@ test('browser modules register in dependency order', () => {
   assert.equal(participantIds().length, 23);
   assert.equal(new Set(participantIds()).size, 23);
   const profileIds = () => [...grid.innerHTML.matchAll(/data-cluster-action="open-company-profile" data-company-id="([^"]+)"/g)].map(match => match[1]);
-  assert.equal(profileIds().length, 56);
+  assert.equal(profileIds().length, 57);
   assert.ok(profileIds().includes('kcm'));
   assert.ok(profileIds().includes('keraminzhenering'));
   const activityControl = { dataset: { clusterChange: 'company-activity-filter' }, value: 'ceramics' };

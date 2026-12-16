@@ -1,7 +1,7 @@
 ## What's in the dashboard
 
 - **Overview** - headline KPIs, emissions trend, EU ETS progress, roadmap to 2050
-- **Companies** - 56 company and installation profiles, with available verified emissions and free allowances for 2025 and historical data for 2024
+- **Companies** - 57 company and installation profiles, with available 2025 verified emissions and free allowances, 2024 baseline data, and the 2020–2025 EU ETS history for Zaharni Zavodi Ethanol (BG-45)
 - **Pathways** - green hydrogen, CCUS, electrification, biomass, circular economy, N₂O abatement
 - **Emissions** - national GHG inventory, IPPU history through 2024, and industrial sub-sector and fuel data through 2023
 - **Dataset** - tabular views of the underlying source data
