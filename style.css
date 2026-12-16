@@ -391,6 +391,61 @@ svg { flex-shrink: 0; }
 .chart-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .chart-wrap { position: relative; min-height: 260px; }
 .chart-wrap-sm { min-height: 220px; }
+.overview-emissions-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); }
+.overview-emissions-plot { height: 300px; }
+.overview-ippu-card { display: flex; flex-direction: column; }
+.overview-ippu-layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, min(46%, 12rem)) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 260px;
+}
+.overview-ippu-legend { display: grid; gap: 0.35rem; }
+.overview-ippu-legend button {
+  display: grid;
+  grid-template-columns: 0.6rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.12rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--chart-axis-text);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  text-align: left;
+}
+.overview-ippu-legend button::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--legend-color);
+}
+.overview-ippu-legend button[aria-pressed="false"] { text-decoration: line-through; }
+.overview-ippu-plot { min-height: 0; aspect-ratio: 1; max-height: 340px; }
+.overview-ippu-plot canvas { position: absolute; inset: 0; }
+.overview-emissions-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+  color: var(--text);
+  font-size: 0.85rem;
+}
+.overview-emissions-controls label { display: inline-flex; align-items: center; gap: 0.45rem; }
+.overview-emissions-controls input[type="number"] {
+  width: 5.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+.overview-emissions-controls input[type="checkbox"] { accent-color: var(--primary); }
+.overview-emissions-controls input:disabled + span { color: var(--text-muted); }
 
 .kpi-grid, .roi-kpi-row, .inv-kpi-row, .cbam-kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
 .kpi-card, .roi-kpi, .inv-kpi, .cbam-kpi { padding: 1rem; }

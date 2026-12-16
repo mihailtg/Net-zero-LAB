@@ -190,6 +190,22 @@ const DB = {
     }
   ],
   "chemical_industry_emissions_trend": [
+    { "year": 1988, "value": 13155.10 },
+    { "year": 1990, "value": 9799.69 },
+    { "year": 1991, "value": 7667.87 },
+    { "year": 1992, "value": 6423.15 },
+    { "year": 1993, "value": 6725.33 },
+    { "year": 1994, "value": 8266.61 },
+    { "year": 1995, "value": 10257.08 },
+    { "year": 1996, "value": 10114.46 },
+    { "year": 1997, "value": 9362.16 },
+    { "year": 1998, "value": 6991.82 },
+    { "year": 1999, "value": 6184.12 },
+    { "year": 2000, "value": 7155.31 },
+    { "year": 2001, "value": 7111.20 },
+    { "year": 2002, "value": 6340.42 },
+    { "year": 2003, "value": 6988.24 },
+    { "year": 2004, "value": 7051.19 },
     { "year": 2005, "value": 7504.16 },
     { "year": 2006, "value": 7318.85 },
     { "year": 2007, "value": 7770.17 },
@@ -197,19 +213,57 @@ const DB = {
     { "year": 2009, "value": 3818.37 },
     { "year": 2010, "value": 4076.82 },
     { "year": 2011, "value": 4619.91 },
-    { "year": 2012, "value": 4338.48 },
-    { "year": 2013, "value": 4225.19 },
-    { "year": 2014, "value": 4518.7 },
-    { "year": 2015, "value": 5132.26 },
-    { "year": 2016, "value": 5338.84 },
-    { "year": 2017, "value": 5218.85 },
+    { "year": 2012, "value": 4338.34 },
+    { "year": 2013, "value": 4224.42 },
+    { "year": 2014, "value": 4517.86 },
+    { "year": 2015, "value": 5131.20 },
+    { "year": 2016, "value": 5337.84 },
+    { "year": 2017, "value": 5218.01 },
     { "year": 2018, "value": 4890.06 },
     { "year": 2019, "value": 4561.88 },
     { "year": 2020, "value": 4280.67 },
-    { "year": 2021, "value": 4562.2 },
+    { "year": 2021, "value": 4562.20 },
     { "year": 2022, "value": 4554.75 },
     { "year": 2023, "value": 3925.62 },
     { "year": 2024, "value": 4096.25 }
+  ],
+  "national_emissions_trend": [
+    { "year": 1988, "value": 98324.32 },
+    { "year": 1990, "value": 83781.27 },
+    { "year": 1991, "value": 65721.95 },
+    { "year": 1992, "value": 60763.83 },
+    { "year": 1993, "value": 59531.04 },
+    { "year": 1994, "value": 55177.99 },
+    { "year": 1995, "value": 56606.98 },
+    { "year": 1996, "value": 57858.07 },
+    { "year": 1997, "value": 54519.31 },
+    { "year": 1998, "value": 50644.19 },
+    { "year": 1999, "value": 43965.07 },
+    { "year": 2000, "value": 42044.22 },
+    { "year": 2001, "value": 47516.69 },
+    { "year": 2002, "value": 44769.47 },
+    { "year": 2003, "value": 49966.94 },
+    { "year": 2004, "value": 48619.46 },
+    { "year": 2005, "value": 48313.66 },
+    { "year": 2006, "value": 51847.41 },
+    { "year": 2007, "value": 55213.15 },
+    { "year": 2008, "value": 54799.04 },
+    { "year": 2009, "value": 45935.01 },
+    { "year": 2010, "value": 49051.14 },
+    { "year": 2011, "value": 57818.30 },
+    { "year": 2012, "value": 53110.21 },
+    { "year": 2013, "value": 48631.36 },
+    { "year": 2014, "value": 50395.12 },
+    { "year": 2015, "value": 54017.83 },
+    { "year": 2016, "value": 49716.72 },
+    { "year": 2017, "value": 51736.56 },
+    { "year": 2018, "value": 47164.87 },
+    { "year": 2019, "value": 45879.69 },
+    { "year": 2020, "value": 40065.55 },
+    { "year": 2021, "value": 45921.04 },
+    { "year": 2022, "value": 50069.40 },
+    { "year": 2023, "value": 37998.38 },
+    { "year": 2024, "value": 35398.79 }
   ],
   "subsec_hist": [
     {
@@ -688,10 +742,8 @@ function updateIppuCaptions() {
   const bg = getLanguage() === 'bg';
   const n = (value, digits = 2) => value.toLocaleString(bg ? 'bg-BG' : 'en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const share = snapshot.rows.find((row) => row.code === '2.B').value / snapshot.total * 100;
-  for (const id of ['dashboardIppuNote', 'ippuReconciliation']) {
-    const node = document.getElementById(id);
-    if (node) node.textContent = getIppuReconciliationNote();
-  }
+  const reconciliation = document.getElementById('ippuReconciliation');
+  if (reconciliation) reconciliation.textContent = getIppuReconciliationNote();
   const total = document.getElementById('ippuBreakdownTotal');
   if (total) total.textContent = `CRF 2 · ${snapshot.year} · ${n(snapshot.total)} kt CO₂eq`;
   const value = document.getElementById('chemicalIppuShare');
@@ -746,6 +798,15 @@ const I18N = {
     'section.dashboard.title': 'Overview Dashboard',
     'section.dashboard.desc': 'Bulgarian chemical industry decarbonization - key indicators and progress',
     'section.dashboard.pill': 'Latest available data · 2026',
+    'dashboard.emissions.reduction': 'IPPU emissions reduction, 1988–2024',
+    'dashboard.emissions.endpoints': '{first} → {last} Kt CO₂eq',
+    'dashboard.emissions.title': 'Greenhouse gas emissions',
+    'dashboard.emissions.unit': 'Kt CO₂eq',
+    'dashboard.emissions.startYear': 'Start year',
+    'dashboard.emissions.showShare': 'IPPU share of total emissions',
+    'dashboard.emissions.share': 'IPPU share',
+    'dashboard.emissions.ippu': 'IPPU emissions',
+    'dashboard.emissions.national': 'Bulgaria’s total emissions',
     'dashboard.employees.label': 'Direct employees (2025)',
     'dashboard.employees.unit': 'number',
     'dashboard.employees.coverage': '{known} operators with data · {missing} without data',
@@ -839,6 +900,15 @@ const I18N = {
     'section.dashboard.title': 'Обзорно табло',
     'section.dashboard.desc': 'Декарбонизация на българската химическа индустрия - ключови показатели и напредък',
     'section.dashboard.pill': 'Последни налични данни · 2026',
+    'dashboard.emissions.reduction': 'Намаление на емисиите от IPPU, 1988–2024 г.',
+    'dashboard.emissions.endpoints': '{first} → {last} хил. т CO₂eq',
+    'dashboard.emissions.title': 'Емисии на парникови газове',
+    'dashboard.emissions.unit': 'хил. т CO₂eq',
+    'dashboard.emissions.startYear': 'Начална година',
+    'dashboard.emissions.showShare': 'Дял на IPPU от общите емисии',
+    'dashboard.emissions.share': 'Дял на IPPU',
+    'dashboard.emissions.ippu': 'Емисии от IPPU',
+    'dashboard.emissions.national': 'Общи емисии на България',
     'dashboard.employees.label': 'Пряко ангажирани служители (2025)',
     'dashboard.employees.unit': 'брой',
     'dashboard.employees.coverage': '{known} оператора с данни · {missing} без данни',
@@ -941,6 +1011,7 @@ function setLanguage(lang) {
   renderDatasetTables();
   renderCompanyGrid();
   updateEmploymentKpi();
+  updateOverviewEmissionsReduction();
   updateIppuCaptions();
   if (activeCompanyProfileId) renderCompanyModalContent(companies.find((company) => company.id === activeCompanyProfileId));
   if (document.getElementById('section-infographics')?.classList.contains('active')) window.NZLInfographics?.render();
@@ -1153,6 +1224,19 @@ function updateEmploymentKpi() {
   document.getElementById('dashboardEmployeesCard')?.setAttribute('title', translate('dashboard.employees.note'));
 }
 
+function updateOverviewEmissionsReduction() {
+  const value = document.getElementById('dashboardEmissionsReduction');
+  const endpoints = document.getElementById('dashboardEmissionsEndpoints');
+  if (!value || !endpoints) return;
+
+  const history = DB.chemical_industry_emissions_trend;
+  const first = history.find(row => row.year === 1988).value;
+  const last = history.find(row => row.year === 2024).value;
+  value.textContent = formatDatasetNumber((first - last) / first * 100);
+  endpoints.textContent = translate('dashboard.emissions.endpoints')
+    .replace('{first}', formatDatasetNumber(first)).replace('{last}', formatDatasetNumber(last));
+}
+
 function animateKPIs() {
   document.querySelectorAll('.kpi-val[data-target]').forEach(el => {
     const target = parseFloat(el.getAttribute('data-target'));
@@ -1299,32 +1383,168 @@ const chartDefaults = () => {
 
 // ── DASHBOARD CHARTS ─────────────────────────
 let charts = {};
+let overviewEmissionsStartYear = DB.chemical_industry_emissions_trend[0].year;
+
+function getOverviewEmissionsData(colors, showShare) {
+  const series = [];
+  if (showShare) {
+    const nationalByYear = new Map(DB.national_emissions_trend.map(({ year, value }) => [year, value]));
+    series.push({
+      label: translate('dashboard.emissions.share'),
+      rows: DB.chemical_industry_emissions_trend.map(({ year, value }) => {
+        const total = nationalByYear.get(year);
+        return { year, value: Number.isFinite(value) && total > 0 ? value / total * 100 : null };
+      }),
+      color: colors.semantic.ods,
+      fill: false,
+      yAxisID: 'yShare'
+    });
+  } else {
+    series.push({
+      label: translate('dashboard.emissions.ippu'),
+      rows: DB.chemical_industry_emissions_trend,
+      color: colors.semantic.chemical,
+      fill: true
+    });
+    if (document.getElementById('overviewEmissionsNational')?.checked) {
+      series.push({
+        label: translate('dashboard.emissions.national'),
+        rows: DB.national_emissions_trend,
+        color: colors.semantic.total,
+        fill: false
+      });
+    }
+  }
+
+  const years = [...new Set(series.flatMap(({ rows }) => rows.map(row => row.year)))]
+    .filter(year => year >= overviewEmissionsStartYear)
+    .sort((a, b) => a - b);
+  return {
+    labels: years.map(String),
+    datasets: series.map(({ label, rows, color, fill, yAxisID = 'y' }) => {
+      const byYear = new Map(rows.map(({ year, value }) => [year, value]));
+      return {
+        label,
+        yAxisID,
+        data: years.map(year => byYear.get(year) ?? null),
+        borderColor: color,
+        backgroundColor: fill ? withChartAlpha(color, '18') : color,
+        pointBackgroundColor: color,
+        fill, tension: 0.4, pointRadius: 3, borderWidth: 2.5
+      };
+    })
+  };
+}
+
+function overviewEmissionsEndYear(data) {
+  return Math.max(Number(data.labels.at(-1)), overviewEmissionsStartYear + 0.5);
+}
+
+function updateOverviewEmissionsChart() {
+  const showShare = Boolean(document.getElementById('overviewEmissionsShare')?.checked);
+  const national = document.getElementById('overviewEmissionsNational');
+  if (national) national.disabled = showShare;
+  const unit = document.getElementById('overviewEmissionsUnit');
+  if (unit) unit.hidden = showShare;
+
+  const chart = charts.emissionsTrend;
+  if (!chart) return;
+
+  const data = getOverviewEmissionsData(getChartColors(), showShare);
+  chart.data = data;
+  chart.options.scales.x.min = overviewEmissionsStartYear;
+  chart.options.scales.x.max = overviewEmissionsEndYear(data);
+  chart.options.scales.y.beginAtZero = data.datasets.length > 1;
+  chart.update();
+}
+
+function initOverviewEmissionsControls() {
+  const year = document.getElementById('overviewEmissionsStartYear');
+  if (year) {
+    if (year.validity.valid) overviewEmissionsStartYear = year.valueAsNumber;
+    year.addEventListener('input', () => {
+      if (!year.validity.valid) return;
+      overviewEmissionsStartYear = year.valueAsNumber;
+      updateOverviewEmissionsChart();
+    });
+    year.addEventListener('blur', () => {
+      if (!year.validity.valid) year.value = String(overviewEmissionsStartYear);
+    });
+  }
+  for (const id of ['overviewEmissionsNational', 'overviewEmissionsShare']) {
+    document.getElementById(id)?.addEventListener('change', updateOverviewEmissionsChart);
+  }
+  updateOverviewEmissionsChart();
+}
+
+function renderOverviewIppuLegend(chart) {
+  const legend = document.getElementById('overviewIppuLegend');
+  if (!legend) return;
+
+  const { labels, datasets: [dataset] } = chart.data;
+  const buttons = labels.map((label, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.style.setProperty('--legend-color', dataset.backgroundColor[index]);
+    button.setAttribute('aria-pressed', String(chart.getDataVisibility(index)));
+    button.addEventListener('click', () => {
+      chart.toggleDataVisibility(index);
+      button.setAttribute('aria-pressed', String(chart.getDataVisibility(index)));
+      chart.update();
+    });
+    return button;
+  });
+  legend.replaceChildren(...buttons);
+}
 
 function buildCharts() {
   const c = getChartColors();
   const ippu = getIppuBreakdown();
   updateIppuCaptions();
 
-  // Emissions Trend — updated by updateDashboardWithDbData() after init
   const etCtx = document.getElementById('emissionsTrendChart');
   if (etCtx && !charts.emissionsTrend) {
-    const trend = DB.chemical_industry_emissions_trend;
+    const showShare = document.getElementById('overviewEmissionsShare')?.checked;
+    const data = getOverviewEmissionsData(c, showShare);
+    const comparing = data.datasets.length > 1;
+    const defaults = chartDefaults();
     charts.emissionsTrend = createDashboardChart(etCtx, {
       type: 'line',
-      data: {
-        labels: trend.map(d => String(d.year)),
-        datasets: [{
-          label: 'IPPU Total (Kt CO₂eq)',
-          data: trend.map(d => d.value),
-          borderColor: c.semantic.chemical,
-          backgroundColor: withChartAlpha(c.semantic.chemical, '18'),
-          fill: true, tension: 0.4, pointRadius: 3, borderWidth: 2.5 }]
-      },
+      data,
       options: {
-        ...chartDefaults(), responsive: true, maintainAspectRatio: false,
-        plugins: { ...chartDefaults().plugins, legend: { display: false } },
-        scales: { ...chartDefaults().scales, y: { ...chartDefaults().scales.y, beginAtZero: false,
-          title: { display: true, text: 'Kt CO₂eq', color: c.textMuted, font: { size: 11, family: 'DM Sans' } } } }
+        ...defaults, responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', axis: 'x', intersect: false },
+        plugins: {
+          ...defaults.plugins,
+          legend: { ...defaults.plugins.legend, onClick() {} },
+          tooltip: {
+            ...defaults.plugins.tooltip,
+            callbacks: {
+              title: ([point]) => point ? String(point.parsed.x) : '',
+              label: point => {
+                const value = point.dataset.yAxisID === 'yShare'
+                  ? formatDatasetPercent(point.parsed.y, 2)
+                  : formatDatasetNumber(point.parsed.y);
+                return `${point.dataset.label}: ${value}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: { ...defaults.scales.x, type: 'linear', bounds: 'data', min: overviewEmissionsStartYear,
+            max: overviewEmissionsEndYear(data),
+            ticks: { ...defaults.scales.x.ticks, precision: 0, callback: value => Number.isInteger(value) ? String(value) : '' } },
+          y: { ...defaults.scales.y, display: 'auto', beginAtZero: comparing,
+            title: { display: true, text: translate('dashboard.emissions.unit'), color: c.textMuted, font: { size: 11, family: 'DM Sans' } } },
+          yShare: {
+            type: 'linear', position: 'right', display: 'auto', min: 6, max: 16,
+            grid: defaults.scales.y.grid,
+            ticks: { ...defaults.scales.y.ticks, stepSize: 2, color: c.semantic.ods, callback: value => `${value}%` },
+            title: { display: true, text: translate('dashboard.emissions.share'), color: c.semantic.ods,
+              font: { size: 11, family: 'DM Sans' } }
+          }
+        }
       }
     });
   }
@@ -1343,10 +1563,11 @@ function buildCharts() {
       },
       options: { responsive: true, maintainAspectRatio: false,
         plugins: { ...chartDefaults().plugins,
-          legend: { ...chartDefaults().plugins.legend, position: 'right' },
+          legend: { display: false },
           tooltip: { ...chartDefaults().plugins.tooltip,
             callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed.toFixed(2)} Kt (${(ctx.parsed/ippu.total*100).toFixed(1)}%)` } } } }
     });
+    renderOverviewIppuLegend(charts.ipuPie);
   }
 
   // Emissions page history charts — built lazily in buildSubsectorCharts()
@@ -1813,6 +2034,7 @@ document.addEventListener('DOMContentLoaded', () => {
   applyCompanyVisibility();
   initLanguageControl();
   initFontSizeControl();
+  initOverviewEmissionsControls();
   renderCompanyGrid();
   renderDatasetTables();
   animateKPIs();
@@ -3927,18 +4149,6 @@ function updateDashboardWithDbData() {
     charts.ipuPie.data.datasets[0].backgroundColor = labels.map(getIppuColorForLabel);
     charts.ipuPie.data.datasets[0].borderColor = c.segmentBorder;
     charts.ipuPie.update();
-  }
-
-  // Update total IPPU history including the supplied correction for 2023 and the 2024 total.
-  if (charts.emissionsTrend) {
-    const trend = DB.chemical_industry_emissions_trend;
-    charts.emissionsTrend.data.labels = trend.map(d => String(d.year));
-    charts.emissionsTrend.data.datasets[0].data = trend.map(d => d.value);
-    charts.emissionsTrend.data.datasets[0].label = window.CoreI18n?.text('IPPU Total (Kt CO₂eq)') || 'IPPU Total (Kt CO₂eq)';
-    charts.emissionsTrend.data.datasets[0].borderColor = c.semantic.chemical;
-    charts.emissionsTrend.data.datasets[0].backgroundColor = withChartAlpha(c.semantic.chemical, '18');
-    charts.emissionsTrend.options.plugins.title = { display:false };
-    charts.emissionsTrend.update();
   }
 }
 
