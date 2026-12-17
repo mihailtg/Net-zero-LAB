@@ -839,8 +839,7 @@ const I18N = {
     'section.investments.desc': 'Required CAPEX per company and decarbonization pathway toward net-zero by 2050',
     'section.investments.pill': 'Estimates · 2026',
     'section.cbam.title': 'CBAM & ETS Cost Calculator',
-    'section.cbam.desc': 'Estimate 2026–2034 carbon cost exposure from CBAM-linked free allocation phaseout and EU ETS assumptions, by company and product',
-    'section.cbam.pill': 'Live Formula · 2026',
+    'section.cbam.desc': 'Compare the five-year cost of EU allowances with and without a technology investment.',
     'section.cluster.title': 'Cluster Analysis',
     'access.cluster.title': 'Password required',
     'access.cluster.description': 'Enter the access password to open Cluster Analysis. Access remains unlocked until you reload this page.',
@@ -941,8 +940,7 @@ const I18N = {
     'section.investments.desc': 'Необходим CAPEX по компании и пътища за декарбонизация към нетна нула до 2050 г.',
     'section.investments.pill': 'Оценки · 2026',
     'section.cbam.title': 'CBAM & ETS калкулатор',
-    'section.cbam.desc': 'Оценка на въглеродната експозиция 2026-2034 от CBAM-свързаното намаляване на безплатните квоти и ETS допускания, по компания и продукт',
-    'section.cbam.pill': 'Жива формула · 2026',
+    'section.cbam.desc': 'Сравнете разходите за квоти през следващите пет години със и без нова технология.',
     'section.cluster.title': 'Клъстерен анализ',
     'access.cluster.title': 'Необходима е парола',
     'access.cluster.description': 'Въведете паролата за достъп до Клъстерен анализ. Секцията остава отключена до презареждане на страницата.',
@@ -1010,6 +1008,7 @@ function setLanguage(lang) {
   }
   renderDatasetTables();
   renderCompanyGrid();
+  if (document.getElementById('section-cbam')?.classList.contains('active')) renderCarbonCalculator();
   updateEmploymentKpi();
   updateOverviewEmissionsReduction();
   updateIppuCaptions();
@@ -1132,7 +1131,7 @@ function showSection(id) {
   if (id === 'cluster') { setTimeout(renderClusterAnalysis, 50); }
   if (id === 'industrial-geography') { setTimeout(renderIndustrialGeography, 50); }
   if (id === 'infographics') { setTimeout(() => window.NZLInfographics?.render(), 50); }
-  if (id === 'cbam')      { if (cbamChartInstance) { cbamChartInstance.destroy(); cbamChartInstance = null; } setTimeout(() => { renderPriceChips(); calcCBAM(); }, 50); }
+  if (id === 'cbam') renderCarbonCalculator();
   if (id === 'investments') {
     setTimeout(() => window.IndustrialInvestment?.render?.(), 50);
   }
@@ -1149,7 +1148,6 @@ function refreshChartsForTheme() {
   Object.values(charts).forEach(chart => chart?.destroy?.());
   charts = {};
 
-  if (cbamChartInstance) { cbamChartInstance.destroy(); cbamChartInstance = null; }
   if (paybackChartInst) { paybackChartInst.destroy(); paybackChartInst = null; }
   if (cashflowChartInst) { cashflowChartInst.destroy(); cashflowChartInst = null; }
   if (roiScenarioSnapshotChartInst) { roiScenarioSnapshotChartInst.destroy(); roiScenarioSnapshotChartInst = null; }
@@ -1169,10 +1167,6 @@ function refreshChartsForTheme() {
     updateDashboardWithDbData();
 
     const activeSection = document.querySelector('.section.active')?.id;
-    if (activeSection === 'section-cbam') {
-      renderPriceChips();
-      calcCBAM();
-    }
     if (activeSection === 'section-investments') window.IndustrialInvestment?.render?.();
     if (activeSection === 'section-roi') initRoi();
     if (activeSection === 'section-cluster') {
@@ -2128,264 +2122,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
 const YEARS = [2026,2027,2028,2029,2030,2031,2032,2033,2034];
 
-// Official EU CBAM phase-in factors (% of emissions requiring CBAM certificates)
-// Source: EC Regulation, climat.be
+// CBAM-linked free allocation phase-out for infographics.
 const CBAM_FACTORS = [0.025, 0.05, 0.10, 0.225, 0.485, 0.61, 0.735, 0.86, 1.00];
 
-// ETS-only free allocation phaseout schedule (non-CBAM sectors: refining, chemicals, pulp)
-// Approximate — carbon-leakage sectors still get ~80% in 2026, declining to 0 by 2034
-const ETS_FA_PHASEOUT = [0.025, 0.05, 0.10, 0.225, 0.45, 0.57, 0.68, 0.84, 1.00];
-
-// Carbon price scenarios (€/tCO₂) — 2026 to 2034
-// Source: Reuters analyst consensus Jan 2026, GMK Centre, Enerdata
-const ETS_PRICES = {
-  low:  [60, 65, 70, 78, 85, 90, 93, 96, 98],
-  base: [85, 95, 105, 115, 126, 130, 135, 140, 145],
-  high: [105, 120, 135, 150, 165, 175, 182, 188, 195]
-};
-
-// Products: { id, emFactor (tCO₂/t), cbamCovered, volId }
-const PRODUCTS = [
-  // Agropolychim
-  { co:'agropolychim', name:'AN/CAN', ef:1.18, cbam:true,  volId:'vol-agropolychim-an'   },
-  { co:'agropolychim', name:'UAN',    ef:0.85, cbam:true,  volId:'vol-agropolychim-uan'  },
-  { co:'agropolychim', name:'HNO₃',  ef:0.23, cbam:true,  volId:'vol-agropolychim-hno3' },
-  // Neochim
-  { co:'neochim',      name:'NH₃',   ef:1.57, cbam:true,  volId:'vol-neochim-nh3'   },
-  { co:'neochim',      name:'HNO₃',  ef:0.23, cbam:true,  volId:'vol-neochim-hno3'  },
-  // Solvay Sodi
-  { co:'solvay',       name:'Soda',  ef:0.90, cbam:false, volId:'vol-solvay-soda'   },
-  // LUKOIL Neftohim Burgas
-  { co:'lukoil',       name:'Petro', ef:0.42, cbam:false, volId:'vol-lukoil-petro'  },
-  // Svilosa
-  { co:'svilosa',      name:'Pulp',  ef:0.22, cbam:false, volId:'vol-svilosa-pulp'  },
-  // Heidelberg Materials
-  { co:'heidelberg',   name:'Cement clinker', ef:0.72, cbam:true,  volId:'vol-heidelberg-clinker' },
-  // Holcim
-  { co:'holcim',       name:'Cement clinker', ef:0.62, cbam:true,  volId:'vol-holcim-clinker' },
-  // Biovet / Huvepharma
-  { co:'biovet',       name:'Pharmaceutical products', ef:0.18, cbam:false, volId:'vol-biovet-pharma' },
-  // Orgachim
-  { co:'orgachim',     name:'Paints & resins', ef:0.35, cbam:false, volId:'vol-orgachim-resins' },
-].filter((product) => ClusterData.isCompanyVisible(product.co));
-
-// CBAM and ROI use the same active-company selection.
-const CO_KEYS = CALCULATOR_COMPANY_KEYS;
-const CBAM_CO_LABELS = ['Agropolychim','Neochim','Solvay Sodi','LUKOIL Neftohim Burgas','Svilosa','Heidelberg','Holcim','Biovet','Orgachim']
-  .filter((name) => ClusterData.isCompanyVisible(normalizeRoiCompanyKey(name)));
-
-let currentScenario = 'base';
-let cbamChartInstance = null;
-let lastCalcResult = null; // for CSV export
-
-// ── SCENARIO SWITCHER ─────────────────────────
-function setScenario(scenario, btn) {
-  currentScenario = scenario;
-  document.querySelectorAll('.sc-pill').forEach(p => p.classList.remove('active'));
-  btn.classList.add('active');
-  renderPriceChips();
-  calcCBAM();
-  const sub = document.getElementById('chartSubtitle');
-  const labels = {low:'Low carbon price scenario',base:'Base scenario (Reuters consensus)',high:'High carbon price scenario'};
-  if (sub) sub.textContent = `CBAM-linked and EU ETS cost exposure · ${labels[scenario]}`;
+function renderCarbonCalculator() {
+  const market = window.NZLInfographics.auctionMarketData;
+  window.CarbonCalculator.render(companies, market, ROI_YEARS, ROI_ETS);
 }
 
-function renderPriceChips() {
-  const row = document.getElementById('pricePreviewRow');
-  if (!row) return;
-  const prices = ETS_PRICES[currentScenario];
-  row.innerHTML = YEARS.map((y,i) => {
-    const highlight = y === 2026 || y === 2030 || y === 2034;
-    return `<div class="pp-chip${highlight?' pp-highlight':''}">${y}: €${prices[i]}</div>`;
-  }).join('');
-}
-
-// ── TOGGLE COMPANY CARDS ──────────────────────
-function toggleCoCard(coId) {
-  const prods = document.getElementById('prods-' + coId);
-  const toggle = document.getElementById('toggle-' + coId);
-  const btn = toggle?.closest('.cic-toggle');
-  if (!prods) return;
-  const isCollapsed = prods.classList.contains('collapsed');
-  if (isCollapsed) {
-    prods.classList.remove('collapsed');
-    btn?.classList.remove('open');
-  } else {
-    prods.classList.add('collapsed');
-    btn?.classList.add('open');
-  }
-}
-
-// ── MAIN CALCULATION ──────────────────────────
-function calcCBAM() {
-  const prices = ETS_PRICES[currentScenario];
-
-  // Per company, per year costs in M€
-  const results = {};
-  CO_KEYS.forEach(co => { results[co] = new Array(9).fill(0); });
-
-  PRODUCTS.forEach(p => {
-    const input = document.getElementById(p.volId);
-    if (!input) return;
-    const volKt = parseFloat(input.value) || 0;
-    const volT = volKt * 1000;
-    const phaseout = p.cbam ? CBAM_FACTORS : ETS_FA_PHASEOUT;
-
-    YEARS.forEach((_, i) => {
-      const cost = volT * p.ef * phaseout[i] * prices[i]; // €
-      results[p.co][i] += cost / 1e6; // M€
-    });
-  });
-
-  lastCalcResult = results;
-
-  // KPIs
-  const totals = YEARS.map((_, i) => CO_KEYS.reduce((s, co) => s + results[co][i], 0));
-  const tot2026 = totals[0];
-  const tot2030 = totals[4];
-  const cumul   = totals.reduce((a, b) => a + b, 0);
-
-  const fmtM = v => v >= 1 ? `€${v.toFixed(1)}M` : `€${(v*1000).toFixed(0)}k`;
-  const fmtB = v => v >= 1000 ? `€${(v/1000).toFixed(2)}B` : `€${v.toFixed(0)}M`;
-
-  document.getElementById('ck-2026').textContent = fmtM(tot2026);
-  document.getElementById('ck-2026-sub').textContent = `CBAM factor 2.5% · €${prices[0]}/t CO₂`;
-  document.getElementById('ck-2030').textContent = fmtM(tot2030);
-  document.getElementById('ck-2030-sub').textContent = `CBAM factor 48.5% · €${prices[4]}/t CO₂`;
-  document.getElementById('ck-cumul').textContent = fmtB(cumul);
-
-  // Update chart
-  updateCbamChart(results, totals);
-
-  // Update table
-  updateCbamTable(results, totals);
-}
-
-function updateCbamChart(results, totals) {
-  const c = getChartColors();
-  const colors = getCompanyChartColors(CO_KEYS);
-
-  const datasets = CO_KEYS.map((co, i) => ({
-    label: CBAM_CO_LABELS[i],
-    data: results[co],
-    backgroundColor: withChartAlpha(colors[i], 'cc'),
-    borderColor: colors[i],
-    borderWidth: 1,
-    borderRadius: 3,
-    stack: 'a',
-  }));
-
-  const ctx = document.getElementById('cbamChart');
-  if (!ctx) return;
-
-  if (cbamChartInstance) {
-    cbamChartInstance.data.datasets = window.CoreI18n?.chartConfig({data: {datasets}}).data.datasets || datasets;
-    cbamChartInstance.options.plugins.tooltip.backgroundColor = getChartColors().surface;
-    cbamChartInstance.update();
-  } else {
-    cbamChartInstance = createDashboardChart(ctx, {
-      type: 'bar',
-      data: { labels: YEARS, datasets },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          ...chartDefaults().plugins,
-          legend: {
-            ...chartDefaults().plugins.legend,
-            position: 'bottom',
-          },
-          tooltip: {
-            ...chartDefaults().plugins.tooltip,
-            callbacks: {
-              label: ctx => ` ${ctx.dataset.label}: €${ctx.parsed.y.toFixed(2)}M`,
-              footer: items => {
-                const total = items.reduce((s, i) => s + i.parsed.y, 0);
-                return `Total: €${total.toFixed(2)}M`;
-              }
-            }
-          }
-        },
-        scales: {
-          ...chartDefaults().scales,
-          x: {
-            ...chartDefaults().scales.x,
-            stacked: true,
-          },
-          y: {
-            ...chartDefaults().scales.y,
-            stacked: true,
-            title: { display: true, text: 'M€', color: c.textMuted, font: { size: 11, family: 'DM Sans' } }
-          }
-        }
-      }
-    });
-  }
-}
-
-function updateCbamTable(results, totals) {
-  const tbody = document.getElementById('cbamTableBody');
-  const tfoot = document.getElementById('cbamTableFoot');
-  const prices = ETS_PRICES[currentScenario];
-  if (!tbody) return;
-
-  const fmt = v => v >= 0.01 ? v.toFixed(2) : '—';
-
-  tbody.innerHTML = YEARS.map((yr, i) => {
-    const rowTotal = totals[i];
-    const intensity = Math.min(rowTotal / (totals[totals.length-1] || 1), 1);
-    const alpha = Math.round(intensity * 40).toString(16).padStart(2,'0');
-    return `<tr>
-      <td><strong>${yr}</strong></td>
-      <td>${(CBAM_FACTORS[i]*100).toFixed(1)}%</td>
-      <td>€${prices[i]}/t</td>
-      ${CO_KEYS.map(co => `<td>${fmt(results[co][i])}</td>`).join('')}
-      <td class="col-total" style="font-weight:700">${fmt(rowTotal)}</td>
-    </tr>`;
-  }).join('');
-
-  const cumCo = CO_KEYS.map(co => results[co].reduce((a,b)=>a+b,0));
-  const grandTotal = cumCo.reduce((a,b)=>a+b,0);
-  tfoot.innerHTML = `<tr>
-    <td colspan="3"><strong>TOTAL 2026–2034</strong></td>
-    ${cumCo.map(v => `<td>${v.toFixed(1)}</td>`).join('')}
-    <td class="col-total">${grandTotal.toFixed(1)}</td>
-  </tr>`;
-}
-
-// ── CSV EXPORT ─────────────────────────────────
-function exportCSV() {
-  if (!lastCalcResult) return;
-  const prices = ETS_PRICES[currentScenario];
-  const header = ['Year','CBAM_factor_%','ETS_price_EUR_t',...CBAM_CO_LABELS.map(label => `${label.replace(/\s+/g,'')}_ME`),'Total_ME'];
-  const rows = YEARS.map((yr, i) => {
-    const total = CO_KEYS.reduce((s, co) => s + lastCalcResult[co][i], 0);
-    return [
-      yr,
-      (CBAM_FACTORS[i]*100).toFixed(1),
-      prices[i],
-      ...CO_KEYS.map(co => lastCalcResult[co][i].toFixed(3)),
-      total.toFixed(3)
-    ].join(',');
-  });
-  const csv = [header.join(','), ...rows].join('\n');
-  const blob = new Blob([csv], {type:'text/csv'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = `CBAM_ETS_cost_BG_chemicals_${currentScenario}_scenario.csv`;
-  a.click();
-}
-
-// ── INIT CBAM SECTION ─────────────────────────
-function initCBAM() {
-  renderPriceChips();
-  calcCBAM();
-}
-
-
-
-
-
-// initCBAM called from showSection('cbam')
+// The optional ROI market proxy uses domestic output volumes, independent of imports.
+const ROI_PROXY_PRODUCTS = [
+  { co:'agropolychim', name:'AN/CAN', ef:1.18, volumeKt:480, volId:'vol-agropolychim-an'   },
+  { co:'agropolychim', name:'UAN',    ef:0.85, volumeKt:120, volId:'vol-agropolychim-uan'  },
+  { co:'agropolychim', name:'HNO₃',  ef:0.23, volumeKt:200, volId:'vol-agropolychim-hno3' },
+  { co:'neochim',      name:'NH₃',   ef:1.57, volumeKt:130, volId:'vol-neochim-nh3'   },
+  { co:'neochim',      name:'HNO₃',  ef:0.23, volumeKt:190, volId:'vol-neochim-hno3'  },
+  { co:'heidelberg',   name:'Cement clinker', ef:0.72, volumeKt:1200, volId:'vol-heidelberg-clinker' },
+  { co:'holcim',       name:'Cement clinker', ef:0.62, volumeKt:650, volId:'vol-holcim-clinker' },
+].filter(product => ClusterData.isCompanyVisible(product.co));
 
 // The Investments section (#section-investments) is fully rendered by
 // industrial-investment.js's interactive technology-portfolio model - see
@@ -2810,6 +2564,17 @@ function syncCashflowCbamControls() {
     btn.setAttribute('aria-pressed', cashflowIncludeCbamAdjustment ? 'true' : 'false');
   }
   if (input) input.disabled = !cashflowIncludeCbamAdjustment;
+  const volumes = document.getElementById('roiImportVolumes');
+  if (volumes) volumes.hidden = !cashflowIncludeCbamAdjustment;
+  const fields = document.getElementById('roiImportFields');
+  if (fields && cashflowIncludeCbamAdjustment) {
+    fields.innerHTML = ROI_PROXY_PRODUCTS.map(product => {
+      const current = document.getElementById(product.volId)?.value ?? product.volumeKt;
+      const name = companies.find(co => co.id === product.co);
+      return `<label class="cashflow-pass-label">${companyProfileHtml(companyDisplayName(name))} · ${companyProfileHtml(product.name)}
+        <input id="${product.volId}" type="number" min="0" step="any" value="${escapeHtml(current)}" onchange="updateCashflowChart()"></label>`;
+    }).join('');
+  }
 }
 
 function toggleCashflowCbamAdjustment(btn) {
@@ -2884,11 +2649,11 @@ function computeCompanyCbamProxy(pathwayIds, scenario) {
 
   // CBAM proxy adjustment represents possible market-price pressure from CBAM-covered imports.
   // It is intentionally separate from ETS savings and is not a direct legal CBAM cost for EU producers.
-  PRODUCTS.filter(p => p.cbam).forEach(product => {
+  ROI_PROXY_PRODUCTS.forEach(product => {
     const coName = ROI_CO_NAMES[product.co];
     if (!companies.has(coName) && !companyKeys.has(product.co)) return;
     const input = document.getElementById(product.volId);
-    const volumeTonnes = (parseFloat(input?.value) || 0) * 1000;
+    const volumeTonnes = Math.max(0, input ? Number(input.value) : product.volumeKt) * 1000;
 
     ROI_YEARS.forEach((yr, i) => {
       const paidShare = ROI_CBAM_PAID_SHARE[Math.min(yr, 2034)] ?? 1.0;

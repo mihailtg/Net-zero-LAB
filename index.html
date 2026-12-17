@@ -32,6 +32,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
 <script src="vendor/plotly-2.35.2.min.js"></script>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="carbon-calculator.css">
 <link rel="stylesheet" href="cluster-analysis.css">
     <link rel="stylesheet" href="industrial-geography.css">
     <link rel="stylesheet" href="industrial-infrastructure.css">
@@ -877,19 +878,9 @@
 
     <!-- Tab: CBAM Exposure -->
     <div class="ems-panel" id="emsp-cbam">
-      <div class="card construction-card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">CBAM Exposure</div>
-            <div class="card-sub">Carbon Border Adjustment Mechanism analysis module</div>
-          </div>
-          <div class="pill pill-amber">Under construction</div>
-        </div>
-        <div class="construction-state">
-          <div class="construction-kicker">Module in progress</div>
-          <div class="construction-title">CBAM exposure analysis is being rebuilt.</div>
-          <div class="construction-desc">This tab is temporarily hidden while the methodology, scope, and company-level indicators are updated.</div>
-        </div>
+      <div class="card">
+        <h3 class="card-title">CBAM Exposure</h3>
+        <button type="button" class="export-btn mt-3" onclick="showSection('cbam'); window.CarbonCalculator.showImports()">Estimate CBAM costs for imports</button>
       </div>
     </div>
   </section>
@@ -1378,6 +1369,10 @@
                 <input id="cbamPassThroughShare" type="number" min="0" max="1" step="0.05" value="0.5" onchange="updateCashflowChart()" disabled>
               </label>
             </div>
+            <details id="roiImportVolumes" hidden>
+              <summary>Annual product volumes for the CBAM market adjustment (kt)</summary>
+              <div id="roiImportFields" class="roi-import-fields" data-core-i18n-ignore></div>
+            </details>
             <div class="cashflow-filter-note" id="cashflowFilterNote">All pathway groups enabled.</div>
           </div>
         </div>
@@ -1621,404 +1616,10 @@
     <div class="section-head">
       <div>
         <h1 class="section-title" data-i18n="section.cbam.title">CBAM &amp; ETS Cost Calculator</h1>
-        <p class="section-desc" data-i18n="section.cbam.desc">Estimate 2026–2034 carbon cost exposure from CBAM-linked free allocation phaseout and EU ETS assumptions, by company and product</p>
+        <p class="section-desc" data-i18n="section.cbam.desc">Compare the five-year cost of EU allowances with and without a technology investment.</p>
       </div>
-      <div class="pill pill-amber" data-i18n="section.cbam.pill">Live Formula · Apr 2026</div>
     </div>
-
-    <!-- Methodology banner -->
-    <div class="cbam-method-bar">
-      <div class="method-formula">
-        <span class="mf-label">Formula</span>
-        <span class="mf-eq">Annual cost (€) = Volume (t) × Emission factor (tCO₂/t) × CBAM phase-in factor (%) × ETS price (€/tCO₂)</span>
-      </div>
-      <a href="https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en" target="_blank" class="method-src">EC CBAM Regulation →</a>
-    </div>
-
-    <div class="calc-layout">
-      <!-- LEFT: Inputs -->
-      <div class="calc-inputs">
-
-        <!-- Carbon price scenario -->
-        <div class="input-block">
-          <div class="input-block-title">Carbon Price Scenario</div>
-          <div class="scenario-pills">
-            <button class="sc-pill" data-scenario="low" onclick="setScenario('low',this)">Low
-              <span class="sc-range">€60–98/t</span></button>
-            <button class="sc-pill active" data-scenario="base" onclick="setScenario('base',this)">Base ★
-              <span class="sc-range">€85–145/t</span></button>
-            <button class="sc-pill" data-scenario="high" onclick="setScenario('high',this)">High
-              <span class="sc-range">€105–195/t</span></button>
-          </div>
-          <div class="price-preview-row" id="pricePreviewRow"></div>
-        </div>
-
-        <!-- Company & Product inputs -->
-        <div class="input-block">
-          <div class="input-block-title">Production / Export Volumes</div>
-          <p class="input-hint">Enter annual volumes (thousand tonnes). Pre-filled with estimated typical values.</p>
-
-          <!-- Agropolychim -->
-          <div class="co-input-card" id="inp-agropolychim">
-            <div class="cic-header">
-              <div class="cic-logo" style="background:var(--success-light);color:var(--success)">AP</div>
-              <div>
-                <div class="cic-name">Agropolychim AD</div>
-                <div class="cic-badge badge-cbam">CBAM-covered</div>
-              </div>
-              <button class="cic-toggle" onclick="toggleCoCard('agropolychim')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="toggle-agropolychim"><polyline points="6 9 12 15 18 9"/></svg>
-              </button>
-            </div>
-            <div class="cic-products" id="prods-agropolychim">
-              <div class="prod-row">
-                <div class="prod-info">
-                  <div class="prod-name">Ammonium Nitrate (AN/CAN)</div>
-                  <div class="prod-ef">EF: 1.18 tCO₂/t · CBAM in scope</div>
-                </div>
-                <div class="prod-input-wrap">
-                  <input type="number" class="prod-input" id="vol-agropolychim-an" value="480" min="0" max="5000" step="10" oninput="calcCBAM()">
-                  <span class="prod-unit">kt/yr</span>
-                </div>
-              </div>
-              <div class="prod-row">
-                <div class="prod-info">
-                  <div class="prod-name">UAN Solution</div>
-                  <div class="prod-ef">EF: 0.85 tCO₂/t · CBAM in scope</div>
-                </div>
-                <div class="prod-input-wrap">
-                  <input type="number" class="prod-input" id="vol-agropolychim-uan" value="120" min="0" max="2000" step="10" oninput="calcCBAM()">
-                  <span class="prod-unit">kt/yr</span>
-                </div>
-              </div>
-              <div class="prod-row">
-                <div class="prod-info">
-                  <div class="prod-name">Nitric Acid (HNO₃)</div>
-                  <div class="prod-ef">EF: 0.23 tCO₂/t · CBAM in scope</div>
-                </div>
-                <div class="prod-input-wrap">
-                  <input type="number" class="prod-input" id="vol-agropolychim-hno3" value="200" min="0" max="2000" step="10" oninput="calcCBAM()">
-                  <span class="prod-unit">kt/yr</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Neochim -->
-          <div class="co-input-card" id="inp-neochim">
-            <div class="cic-header">
-              <div class="cic-logo" style="background:var(--primary-light);color:var(--primary)">NC</div>
-              <div>
-                <div class="cic-name">Neochim AD</div>
-                <div class="cic-badge badge-cbam">CBAM-covered</div>
-              </div>
-              <button class="cic-toggle" onclick="toggleCoCard('neochim')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="toggle-neochim"><polyline points="6 9 12 15 18 9"/></svg>
-              </button>
-            </div>
-            <div class="cic-products" id="prods-neochim">
-              <div class="prod-row">
-                <div class="prod-info">
-                  <div class="prod-name">Ammonia (NH₃)</div>
-                  <div class="prod-ef">EF: 1.57 tCO₂/t · Official benchmark</div>
-                </div>
-                <div class="prod-input-wrap">
-                  <input type="number" class="prod-input" id="vol-neochim-nh3" value="130" min="0" max="2000" step="10" oninput="calcCBAM()">
-                  <span class="prod-unit">kt/yr</span>
-                </div>
-              </div>
-              <div class="prod-row">
-                <div class="prod-info">
-                  <div class="prod-name">Nitric Acid (HNO₃)</div>
-                  <div class="prod-ef">EF: 0.23 tCO₂/t · CBAM in scope</div>
-                </div>
-                <div class="prod-input-wrap">
-                  <input type="number" class="prod-input" id="vol-neochim-hno3" value="190" min="0" max="2000" step="10" oninput="calcCBAM()">
-                  <span class="prod-unit">kt/yr</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Solvay Sodi -->
-          <div class="co-input-card" id="inp-solvay">
-            <div class="cic-header">
-              <div class="cic-logo" style="background:var(--info-light);color:var(--info)">SS</div>
-              <div>
-                <div class="cic-name">Solvay Sodi Bulgaria AD</div>
-                <div class="cic-badge badge-ets">ETS exposure (non-CBAM)</div>
-              </div>
-              <button class="cic-toggle" onclick="toggleCoCard('solvay')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="toggle-solvay"><polyline points="6 9 12 15 18 9"/></svg>
-              </button>
-            </div>
-            <div class="cic-products" id="prods-solvay">
-              <div class="prod-row">
-                <div class="prod-info">
-                  <div class="prod-name">Soda Ash (light + heavy)</div>
-                  <div class="prod-ef">EF: 0.90 tCO₂/t · ETS Annex I · CBAM ext. 2030+</div>
-                </div>
-                <div class="prod-input-wrap">
-                  <input type="number" class="prod-input" id="vol-solvay-soda" value="1200" min="0" max="5000" step="50" oninput="calcCBAM()">
-                  <span class="prod-unit">kt/yr</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- LUKOIL Neftohim Burgas -->
-          <div class="co-input-card" id="inp-lukoil">
-            <div class="cic-header">
-              <div class="cic-logo" style="background:var(--danger-light);color:var(--danger)">LN</div>
-              <div>
-                <div class="cic-name">LUKOIL Neftohim Burgas</div>
-                <div class="cic-badge badge-ets">ETS exposure (non-CBAM)</div>
-              </div>
-              <button class="cic-toggle" onclick="toggleCoCard('lukoil')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="toggle-lukoil"><polyline points="6 9 12 15 18 9"/></svg>
-              </button>
-            </div>
-            <div class="cic-products" id="prods-lukoil">
-              <div class="prod-row">
-                <div class="prod-info">
-                  <div class="prod-name">Refined Petroleum Products</div>
-                  <div class="prod-ef">EF: 0.42 tCO₂/t · ETS Annex I (refinery)</div>
-                </div>
-                <div class="prod-input-wrap">
-                  <input type="number" class="prod-input" id="vol-lukoil-petro" value="7000" min="0" max="20000" step="100" oninput="calcCBAM()">
-                  <span class="prod-unit">kt/yr</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Svilosa -->
-          <div class="co-input-card" id="inp-svilosa" data-company="svilosa" hidden>
-            <div class="cic-header">
-              <div class="cic-logo" style="background:var(--teal-light);color:var(--teal)">SV</div>
-              <div>
-                <div class="cic-name">Svilosa AD</div>
-                <div class="cic-badge badge-ets">ETS exposure (non-CBAM)</div>
-              </div>
-              <button class="cic-toggle" onclick="toggleCoCard('svilosa')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="toggle-svilosa"><polyline points="6 9 12 15 18 9"/></svg>
-              </button>
-            </div>
-            <div class="cic-products" id="prods-svilosa">
-              <div class="prod-row">
-                <div class="prod-info">
-                  <div class="prod-name">Bleached Sulphate Cellulose</div>
-                  <div class="prod-ef">EF: 0.22 tCO₂/t · ETS (biomass-adjusted)</div>
-                </div>
-                <div class="prod-input-wrap">
-                  <input type="number" class="prod-input" id="vol-svilosa-pulp" value="200" min="0" max="2000" step="10" oninput="calcCBAM()">
-                  <span class="prod-unit">kt/yr</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Heidelberg Materials -->
-          <div class="co-input-card" id="inp-heidelberg">
-            <div class="cic-header">
-              <div class="cic-logo" style="background:var(--primary-light);color:var(--primary)">HM</div>
-              <div>
-                <div class="cic-name">Heidelberg Materials Bulgaria</div>
-                <div class="cic-badge badge-cbam">CBAM-covered</div>
-              </div>
-              <button class="cic-toggle" onclick="toggleCoCard('heidelberg')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="toggle-heidelberg"><polyline points="6 9 12 15 18 9"/></svg>
-              </button>
-            </div>
-            <div class="cic-products" id="prods-heidelberg">
-              <div class="prod-row">
-                <div class="prod-info">
-                  <div class="prod-name">Cement clinker / cementitious output</div>
-                  <div class="prod-ef">EF: 0.72 tCO₂/t · CBAM cement scope</div>
-                </div>
-                <div class="prod-input-wrap">
-                  <input type="number" class="prod-input" id="vol-heidelberg-clinker" value="1200" min="0" max="5000" step="50" oninput="calcCBAM()">
-                  <span class="prod-unit">kt/yr</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Holcim -->
-          <div class="co-input-card" id="inp-holcim">
-            <div class="cic-header">
-              <div class="cic-logo" style="background:rgba(160,96,143,0.13);color:#a0608f">HC</div>
-              <div>
-                <div class="cic-name">Holcim Bulgaria AD</div>
-                <div class="cic-badge badge-cbam">CBAM-covered</div>
-              </div>
-              <button class="cic-toggle" onclick="toggleCoCard('holcim')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="toggle-holcim"><polyline points="6 9 12 15 18 9"/></svg>
-              </button>
-            </div>
-            <div class="cic-products" id="prods-holcim">
-              <div class="prod-row">
-                <div class="prod-info">
-                  <div class="prod-name">Cement clinker / cementitious output</div>
-                  <div class="prod-ef">EF: 0.62 tCO₂/t · CBAM cement scope</div>
-                </div>
-                <div class="prod-input-wrap">
-                  <input type="number" class="prod-input" id="vol-holcim-clinker" value="650" min="0" max="3000" step="50" oninput="calcCBAM()">
-                  <span class="prod-unit">kt/yr</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Biovet -->
-          <div class="co-input-card" id="inp-biovet">
-            <div class="cic-header">
-              <div class="cic-logo" style="background:var(--teal-light);color:var(--teal)">BV</div>
-              <div>
-                <div class="cic-name">Biovet / Huvepharma</div>
-                <div class="cic-badge badge-ets">ETS exposure (non-CBAM)</div>
-              </div>
-              <button class="cic-toggle" onclick="toggleCoCard('biovet')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="toggle-biovet"><polyline points="6 9 12 15 18 9"/></svg>
-              </button>
-            </div>
-            <div class="cic-products" id="prods-biovet">
-              <div class="prod-row">
-                <div class="prod-info">
-                  <div class="prod-name">Veterinary pharmaceutical products</div>
-                  <div class="prod-ef">EF: 0.18 tCO₂/t · ETS exposure proxy</div>
-                </div>
-                <div class="prod-input-wrap">
-                  <input type="number" class="prod-input" id="vol-biovet-pharma" value="180" min="0" max="2000" step="10" oninput="calcCBAM()">
-                  <span class="prod-unit">kt/yr</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Orgachim -->
-          <div class="co-input-card" id="inp-orgachim">
-            <div class="cic-header">
-              <div class="cic-logo" style="background:var(--danger-light);color:var(--danger)">OC</div>
-              <div>
-                <div class="cic-name">Orgachim AD</div>
-                <div class="cic-badge badge-ets">ETS exposure (non-CBAM)</div>
-              </div>
-              <button class="cic-toggle" onclick="toggleCoCard('orgachim')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="toggle-orgachim"><polyline points="6 9 12 15 18 9"/></svg>
-              </button>
-            </div>
-            <div class="cic-products" id="prods-orgachim">
-              <div class="prod-row">
-                <div class="prod-info">
-                  <div class="prod-name">Paints, varnishes &amp; resins</div>
-                  <div class="prod-ef">EF: 0.35 tCO₂/t · ETS exposure proxy</div>
-                </div>
-                <div class="prod-input-wrap">
-                  <input type="number" class="prod-input" id="vol-orgachim-resins" value="90" min="0" max="1000" step="10" oninput="calcCBAM()">
-                  <span class="prod-unit">kt/yr</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div><!-- end input-block -->
-      </div><!-- end calc-inputs -->
-
-      <!-- RIGHT: Results -->
-      <div class="calc-results">
-        <!-- KPI row -->
-        <div class="cbam-kpi-row" id="cbamKpiRow">
-          <div class="cbam-kpi">
-            <div class="ck-label">2026 exposure</div>
-            <div class="ck-val" id="ck-2026">Pending</div>
-            <div class="ck-sub" id="ck-2026-sub">Calculating…</div>
-          </div>
-          <div class="cbam-kpi">
-            <div class="ck-label">2030 exposure</div>
-            <div class="ck-val" id="ck-2030">Pending</div>
-            <div class="ck-sub" id="ck-2030-sub">Calculating…</div>
-          </div>
-          <div class="cbam-kpi cbam-kpi-highlight">
-            <div class="ck-label">Cumulative 2026–2034</div>
-            <div class="ck-val" id="ck-cumul">Pending</div>
-            <div class="ck-sub">All companies combined</div>
-          </div>
-        </div>
-
-        <!-- Chart -->
-        <div class="card mt-4">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Annual Carbon Cost Exposure 2026–2034</div>
-              <div class="card-sub" id="chartSubtitle">CBAM-linked and EU ETS cost exposure · Base scenario</div>
-            </div>
-            <button class="export-btn" onclick="exportCSV()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Export CSV
-            </button>
-          </div>
-          <div class="chart-wrap" style="height:260px">
-            <canvas id="cbamChart"></canvas>
-          </div>
-        </div>
-
-        <!-- Data table -->
-        <div class="card mt-4">
-          <div class="card-head">
-            <div class="card-title">Year-by-Year Breakdown</div>
-            <div class="card-sub">All values in M€ · includes CBAM-covered &amp; ETS-only products</div>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table cbam-table" id="cbamTable">
-              <thead>
-                <tr>
-                  <th>Year</th>
-                  <th>CBAM factor</th>
-                  <th>ETS price</th>
-                  <th>Agropolychim</th>
-                  <th>Neochim</th>
-                  <th>Solvay Sodi</th>
-                  <th>LUKOIL Neftohim Burgas</th>
-                  <th data-company="svilosa" hidden>Svilosa</th>
-                  <th>Heidelberg</th>
-                  <th>Holcim</th>
-                  <th>Biovet</th>
-                  <th>Orgachim</th>
-                  <th class="col-total">Total (M€)</th>
-                </tr>
-              </thead>
-              <tbody id="cbamTableBody">
-              </tbody>
-              <tfoot id="cbamTableFoot"></tfoot>
-            </table>
-          </div>
-        </div>
-
-        <!-- Assumptions box -->
-        <div class="card mt-4 assumptions-card">
-          <div class="card-title" style="font-size:0.8125rem;margin-bottom:0.5rem">Methodology &amp; Assumptions</div>
-          <div class="assumptions-grid">
-            <div class="assum-item">
-              <div class="assum-title">CBAM phase-in schedule</div>
-              <div class="assum-text">Official EU schedule: 2.5% (2026) → 5% → 10% → 22.5% → 48.5% → 61% → 73.5% → 86% → 100% (2034). Fertilizers/NH₃ in scope from 2026. Source: <a href="https://climat.be/cbam-en/cbam-certificates/gradual-cbam-phase-in" target="_blank">Climat.be</a></div>
-            </div>
-            <div class="assum-item">
-              <div class="assum-title">ETS price scenarios</div>
-              <div class="assum-text">Base: Reuters analyst consensus Jan 2026 (€85–145/t). Low: conservative Enerdata scenario. High: GMK Centre upper range. Source: <a href="https://real-economy-progress.com/eu-ets-carbon-price-to-hit-126-euros-by-2030/" target="_blank">Reuters/GMK Centre</a></div>
-            </div>
-            <div class="assum-item">
-              <div class="assum-title">Emission factors</div>
-              <div class="assum-text">AN/CAN: 1.18 tCO₂/t (EBRD 2023). NH₃: 1.57 tCO₂/t (official CBAM benchmark, Argus/EC). HNO₃: 0.23 tCO₂/t. Soda ash: 0.90 tCO₂/t. Refining: 0.42 tCO₂/t. Cement and non-CBAM chemical product factors are indicative proxies for dashboard screening.</div>
-            </div>
-            <div class="assum-item">
-              <div class="assum-title">Scope &amp; limitations</div>
-              <div class="assum-text">Official CBAM sectors are Cement, Steel, Aluminium, Fertilizers, Electricity, and Hydrogen. In this dashboard, fertilizer/NH₃ and cement exposure is modeled directly; soda ash, petroleum, pulp, pharmaceutical products, and resins are shown as ETS/non-CBAM exposure proxies unless future CBAM extensions apply. Volumes are user inputs. Results are indicative, not compliance-grade.</div>
-            </div>
-          </div>
-        </div>
-      </div><!-- end calc-results -->
-    </div><!-- end calc-layout -->
+    <div id="carbonCalculator" data-core-i18n-ignore></div>
   </section>
 
   <section class="section" id="section-cluster">
@@ -2085,6 +1686,9 @@
 <script src="cluster-data.js"></script>
 <script src="core-i18n-bg.js"></script>
 <script src="core-i18n.js"></script>
+<script src="carbon-registry.js"></script>
+<script src="carbon-model.js"></script>
+<script src="carbon-calculator.js"></script>
 <script src="app.js"></script>
 <script src="cluster-access.js"></script>
 <script src="cluster-i18n.js"></script>

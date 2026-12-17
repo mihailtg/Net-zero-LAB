@@ -185,6 +185,8 @@
   "IPPU Historical (2010–2023)": "Исторически емисии от IPPU (2010–2023)",
   "Industry Sub-sectors": "Промишлени подсектори",
   "Fuel Combustion 2023": "Изгаряне на горива през 2023 г.",
+  "Estimate CBAM costs for imports": "Оцени разходите по CBAM при внос",
+  "Annual product volumes for the CBAM market adjustment (kt)": "Годишни количества за пазарната корекция по CBAM (хил. т)",
   "CBAM Exposure": "Експозиция към CBAM",
   "IPPU Total Emissions 2010–2023": "Общи емисии от IPPU за 2010–2023 г.",
   "CRF Sector 2 · Kt CO₂eq · Official national inventory": "CRF Сектор 2 · Хил. т CO₂eq · Официален национален инвентар",

@@ -43,23 +43,21 @@ function dashboard({ restored = false } = {}) {
   return { context, nodes, marked, count, charts, run, value };
 }
 
-test('inactive company is absent from profiles, datasets, costs, project charts and CSV', () => {
+test('inactive company is absent from profiles, datasets, calculator choices and project charts', () => {
   const { context, nodes, marked, count, charts, run, value } = dashboard();
-  ['companyGrid', 'datasetStats', 'datasetContent', 'cbamTableBody', 'cbamTableFoot',
-    'ck-2026', 'ck-2026-sub', 'ck-2030', 'ck-2030-sub', 'ck-cumul', 'cbamChart', 'macChart', 'paybackChart']
+  ['companyGrid', 'datasetStats', 'datasetContent', 'macChart', 'paybackChart']
     .forEach((id) => nodes.set(id, { id, innerHTML: '', textContent: '' }));
-  // A stale, nonzero input must not add the hidden company's costs to any total.
-  nodes.set('vol-svilosa-pulp', { value: '200' });
-  run('applyCompanyVisibility(); renderCompanyGrid(); renderDatasetTables(); calcCBAM(); buildMacChart(); buildPaybackChart(); exportCSV();');
+  context.NZLInfographics = require('../infographics.js');
+  context.CarbonCalculator = { render(list) { context.options = Array.from(list, co => co.id); } };
+  run('applyCompanyVisibility(); renderCompanyGrid(); renderDatasetTables(); renderCarbonCalculator(); buildMacChart(); buildPaybackChart();');
   assert.equal(marked[0].hidden, true);
   assert.equal(marked[0].disabled, true);
   assert.equal(count.textContent, 8);
   assert.doesNotMatch(nodes.get('companyGrid').innerHTML, /svilosa/i);
   assert.doesNotMatch(nodes.get('datasetContent').innerHTML, /svilosa/i);
-  assert.doesNotMatch(context.csv, /svilosa/i);
-  assert.ok(value('Object.values(lastCalcResult).flat()').every((cost) => cost === 0));
-  assert.equal(value('CO_KEYS').length, 8);
-  assert.equal(value('CBAM_CO_LABELS').length, 8);
+  assert.deepEqual(context.options, value('companies.map(co => co.id)'));
+  assert.ok(!context.options.includes('svilosa'));
+  assert.equal(value('ROI_CO_KEYS').length, 8);
   charts.forEach((chart) => assert.doesNotMatch(JSON.stringify(chart.data), /svilosa/i));
   assert.ok(value('ROI_PATHWAYS').every((project) => project.co !== 'Svilosa'));
   assert.doesNotMatch(value('I18N.en["section.roi.pill"]'), /9 companies/);

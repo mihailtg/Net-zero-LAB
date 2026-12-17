@@ -517,5 +517,5 @@
     window.addEventListener('afterprint', cleanup, { once: true });
     window.print();
   }
-  return Object.freeze({ buildSeries, render, estimateAuctionRevenue });
+  return Object.freeze({ buildSeries, render, estimateAuctionRevenue, auctionMarketData: AUCTION_MARKET_DATA });
 });

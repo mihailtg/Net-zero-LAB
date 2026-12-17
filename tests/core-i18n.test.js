@@ -187,26 +187,20 @@ test('chart labels, callback text and captions follow the language without chang
   assert.equal(i18n.chartConfig(source).data.datasets[0].label, 'Liquid fuels');
 });
 
-test('application language switch keeps calculator inputs, costs and scenario selection', () => {
+test('application language switch keeps ROI inputs, carbon price selection and localized charts', () => {
   const { html, nodes, run, context, chartConfigs } = environment();
   ['cluster-data.js', 'app.js'].forEach((name) => run(read(name)));
   nodes.set('vol-neochim-nh3', { value: '456.7' });
-  for (const id of ['cbamChart', 'paybackChart', 'energySubsecChart', 'processEmsChart', 'companyEmissionsChart', 'fuelGroupChart', 'mfgFuelChart', 'ck-2026', 'ck-2026-sub', 'ck-2030', 'ck-2030-sub', 'ck-cumul']) nodes.set(id, { id });
-  run('currentScenario = "high"; currentRoiScenario = "low"; setLanguage("bg");');
-  run('calcCBAM(); buildPaybackChart(); buildSubsectorCharts(); buildFuel2023Charts();');
-  const costs = run('JSON.stringify(lastCalcResult)');
-  assert.equal(chartConfigs.get('cbamChart').data.datasets[1].label, 'Неохим');
+  for (const id of ['paybackChart', 'energySubsecChart', 'processEmsChart', 'companyEmissionsChart', 'fuelGroupChart', 'mfgFuelChart']) nodes.set(id, { id });
+  run('currentRoiScenario = "low"; setLanguage("bg");');
+  run('buildPaybackChart(); buildSubsectorCharts(); buildFuel2023Charts();');
   assert.equal(chartConfigs.get('fuelGroupChart').data.labels[0], 'Енергийна индустрия');
   assert.equal(chartConfigs.get('mfgFuelChart').data.datasets[0].label, 'Течни горива');
   assert.ok(chartConfigs.get('paybackChart').data.labels.every((label) => /[\u0400-\u04ff]/.test(label)));
   assert.equal(html.getAttribute('data-lang'), 'bg');
   assert.equal(nodes.get('vol-neochim-nh3').value, '456.7');
-  assert.equal(run('currentScenario'), 'high');
   assert.equal(run('currentRoiScenario'), 'low');
   run('setLanguage("en")');
-  run('calcCBAM()');
-  assert.equal(chartConfigs.get('cbamChart').data.datasets[1].label, 'Neochim');
-  assert.equal(run('JSON.stringify(lastCalcResult)'), costs);
   assert.equal(nodes.get('vol-neochim-nh3').value, '456.7');
   assert.equal(context.CoreI18n.text('Year'), 'Year');
   const source = read('index.html');
@@ -246,7 +240,7 @@ test('Company Profiles contains the exact active cluster roster and opens a sour
   assert.ok(profiles.every((profile) => profile.id !== 'svilosa'));
   assert.equal(run('companies.find(profile => profile.id === "agropolychim").description === COMPANY_PROFILE_DETAILS.find(profile => profile.id === "agropolychim").description'), true);
   assert.equal(run('companies.find(profile => profile.id === "solvay").initiatives.length'), 6);
-  assert.equal(run('CO_KEYS.length'), 8);
+  assert.equal(run('ROI_CO_KEYS.length'), 8);
 
   const grid = { id: 'companyGrid', innerHTML: '' };
   const modal = { id: 'modalBody', innerHTML: '' };
