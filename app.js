@@ -777,6 +777,9 @@ const I18N = {
     'nav.policy': 'Policy & Regulation',
     'nav.roi': 'ROI Analysis',
     'nav.investments': 'Investments',
+    'nav.etsCosts': 'EU ETS costs',
+    'section.etsCosts.title': 'EU ETS allowance costs',
+    'section.etsCosts.desc': 'Company payments and accounting expenses from annual reports, with separate estimates based on the EU registry.',
     'nav.cbam': 'CBAM & ETS Cost Calculator',
     'nav.netzerolab': 'Net-Zero Lab',
     'nav.cluster': 'Cluster Analysis',
@@ -877,6 +880,9 @@ const I18N = {
     'nav.policy': 'Политики',
     'nav.roi': 'ROI анализ',
     'nav.investments': 'Инвестиции',
+    'nav.etsCosts': 'Разходи по EU ETS',
+    'section.etsCosts.title': 'Разходи за квоти по EU ETS',
+    'section.etsCosts.desc': 'Плащания и счетоводни разходи от годишните отчети на компаниите. Оценките по данни от регистъра на ЕС са показани отделно.',
     'nav.cbam': 'CBAM & ETS',
     'nav.netzerolab': 'Net-Zero Lab',
     'nav.cluster': 'Клъстерен анализ',
@@ -1008,6 +1014,7 @@ function setLanguage(lang) {
   }
   renderDatasetTables();
   renderCompanyGrid();
+  if (document.getElementById('section-ets-costs')?.classList.contains('active')) renderEtsCosts();
   if (document.getElementById('section-cbam')?.classList.contains('active')) renderCarbonCalculator();
   updateEmploymentKpi();
   updateOverviewEmissionsReduction();
@@ -1131,6 +1138,7 @@ function showSection(id) {
   if (id === 'cluster') { setTimeout(renderClusterAnalysis, 50); }
   if (id === 'industrial-geography') { setTimeout(renderIndustrialGeography, 50); }
   if (id === 'infographics') { setTimeout(() => window.NZLInfographics?.render(), 50); }
+  if (id === 'ets-costs') renderEtsCosts();
   if (id === 'cbam') renderCarbonCalculator();
   if (id === 'investments') {
     setTimeout(() => window.IndustrialInvestment?.render?.(), 50);
@@ -2124,6 +2132,10 @@ const YEARS = [2026,2027,2028,2029,2030,2031,2032,2033,2034];
 
 // CBAM-linked free allocation phase-out for infographics.
 const CBAM_FACTORS = [0.025, 0.05, 0.10, 0.225, 0.485, 0.61, 0.735, 0.86, 1.00];
+
+function renderEtsCosts() {
+  window.EtsCosts.render(companies, window.NZLInfographics.auctionMarketData);
+}
 
 function renderCarbonCalculator() {
   const market = window.NZLInfographics.auctionMarketData;

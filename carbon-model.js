@@ -7,6 +7,7 @@
   const extendedYears = [...years, 2032, 2033, 2034];
   const period = state => state.horizon === 2034 ? extendedYears : years;
   const baseYear = 2025;
+  const firstYear = 2012;
   const finite = Number.isFinite;
 
   // Remaining percentage of the benchmark-based quantity for eligible production,
@@ -56,12 +57,12 @@
     return { required, surplus: Math.max(0, free - emissions), cost: required * price };
   }
 
-  function records(company, market) {
+  function records(company, market, fromYear = 2020) {
     const [site, verified = [], allocated = [], plan = [], extra = []] = registry[company.id] || [];
-    const history = market.filter(row => row.year >= 2020 && row.year <= baseYear).map(({ year, priceEur }) => {
+    const history = market.filter(row => row.year >= Math.max(firstYear, fromYear) && row.year <= baseYear).map(({ year, priceEur }) => {
       const current = year === baseYear;
-      const emissions = current ? company.verifiedEmissions2025T ?? extra[0] : verified[year - 2020];
-      const free = current ? company.freeAllowances2025Eua ?? extra[1] : allocated[year - 2020];
+      const emissions = current ? company.verifiedEmissions2025T ?? extra[0] : verified[year - firstYear];
+      const free = current ? company.freeAllowances2025Eua ?? extra[1] : allocated[year - firstYear];
       return { year, emissions, free, price: priceEur, purchase: purchase(emissions, free, priceEur) };
     });
     return { site, history, plan };
@@ -151,6 +152,6 @@
     return { rows, mass, certificates, cost: price * certificates };
   }
 
-  return { years, extendedYears, period, factor, estimatedShare, allocation, baseYear,
+  return { years, extendedYears, period, factor, estimatedShare, allocation, baseYear, firstYear,
     purchase, records, trend, defaults, forecast, sectors, imports };
 });
