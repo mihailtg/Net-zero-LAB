@@ -288,6 +288,7 @@ test('Zaharni Zavodi can be found by either name and company ID, with a sourced 
     assert.match(grid.innerHTML, /zaharni-zavodi/);
   }
   context.openCompanyModal('zaharni-zavodi');
+  assert.doesNotMatch(modal.innerHTML, /Empty cells mean|Operator in the register|Company ID|Installation in the register|Location source/);
   assert.match(modal.innerHTML, /early 2027/);
   assert.match(modal.innerHTML, /2020<\/th><td>34,882<\/td><td>22,027/);
   assert.match(modal.innerHTML, /2024<\/th><td>29,243<\/td><td>24,959/);
@@ -297,12 +298,16 @@ test('Zaharni Zavodi can be found by either name and company ID, with a sourced 
   assert.match(grid.innerHTML, /Захарни заводи Етанол АД/);
   assert.match(grid.innerHTML, /Горна Оряховица/);
   context.openCompanyModal('zaharni-zavodi');
+  assert.doesNotMatch(modal.innerHTML, /Празните клетки означават|Оператор в регистъра|ЕИК|Инсталация в регистъра|Източник за местоположението/);
   assert.match(modal.innerHTML, /началото на 2027 г/);
   assert.match(modal.innerHTML, /13 MW/);
   assert.match(modal.innerHTML, /zaharnizavodi\.com\/tsentrala-na-biomasa/);
   assert.match(modal.innerHTML, /riosvt\.org/);
   assert.match(modal.innerHTML, /zenodo\.24013118/);
   assert.doesNotMatch(modal.innerHTML, /\[object Object\]|undefined/);
+  context.openCompanyModal('nikom-97');
+  assert.match(modal.innerHTML, /Оператор в регистъра/);
+  assert.match(modal.innerHTML, /Източник за местоположението/);
 });
 
 test('company employment translates both ways while preserving the open profile and activity filter', () => {

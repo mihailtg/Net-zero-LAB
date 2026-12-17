@@ -1787,6 +1787,7 @@ const COMPANY_PROFILE_DETAILS = [
   {
     id: 'zaharni-zavodi',
     eik: '104051737',
+    compactRegistry: true,
     description: {
       bg: '„Захарни заводи Етанол“ АД (до 2025 г. „Захарни заводи“ АД) произвежда етилов алкохол от зърно и високопротеинов фураж DDGS. Заводът на ул. „Свети княз Борис I“ № 29 в Горна Оряховица има капацитет за 60 000 литра спирт на денонощие.',
       en: 'Zaharni Zavodi Ethanol AD, known as Zaharni Zavodi AD until 2025, produces grain ethanol and high-protein DDGS animal feed. The plant at 29 Sveti Knyaz Boris I Street in Gorna Oryahovitsa can produce 60,000 litres of alcohol per day.',
@@ -1943,7 +1944,16 @@ function filterCompanyProfiles(activity, search) {
     if (caret != null) input?.setSelectionRange(caret, caret);
   }
 }
+function companyRegistryDetails(co) {
+  if (co.compactRegistry) return '';
+  return `
+    ${co.registryOperatorName ? `<p class="modal-text">${registryCopy('Operator in the register', 'Оператор в регистъра')}: ${escapeHtml(co.registryOperatorName)}</p>` : ''}
+    ${co.registryInstallation ? `<p class="modal-text">${registryCopy('Installation in the register', 'Инсталация в регистъра')}: ${companyProfileHtml(co.registryInstallation)}</p>` : ''}
+    ${co.geography?.sourceUrl ? `<p class="modal-text"><a href="${escapeHtml(co.geography.sourceUrl)}" target="_blank" rel="noopener noreferrer">${registryCopy('Location source', 'Източник за местоположението')}</a></p>` : ''}`;
+}
+
 function companyRegistryTable(co) {
+  const cellNote = co.compactRegistry ? '' : registryCopy('Empty cells mean no data; reported zeros are retained. ', 'Празните клетки означават липса на данни; отчетените нули са запазени. ');
   const history = co.etsHistory ?? (Number.isFinite(co.emissions2024Kt)
     ? [{ year: 2024, verifiedT: co.emissions2024Kt * 1000, freeEua: null }]
     : []);
@@ -1952,11 +1962,8 @@ function companyRegistryTable(co) {
     <div class="company-registry-scroll"><table class="company-registry-table"><thead><tr><th>${registryCopy('Year', 'Година')}</th><th>${registryCopy('Verified emissions (t CO₂e)', 'Верифицирани емисии (t CO₂e)')}</th><th>${registryCopy('Free allowances (EUA)', 'Безплатни квоти (EUA)')}</th></tr></thead><tbody>
     ${history.map(row => `<tr><th>${row.year}</th><td>${registryNumber(row.verifiedT, 3)}</td><td>${registryNumber(row.freeEua)}</td></tr>`).join('')}
     <tr><th>2025</th><td>${registryNumber(co.verifiedEmissions2025T)}</td><td>${registryNumber(co.freeAllowances2025Eua)}</td></tr></tbody></table></div>
-    <p class="modal-text company-registry-note">${registryCopy('Source', 'Източник')}: <a href="${ClusterData.ETS_REGISTRY_URL}" target="_blank" rel="noopener noreferrer">${registryCopy('European Commission · EU ETS Union Registry', 'Европейска комисия · Регистър на Съюза по EU ETS')}</a> · 2025. ${registryCopy('Empty cells mean no data; reported zeros are retained. One EUA corresponds to one tonne CO₂e.', 'Празните клетки означават липса на данни; отчетените нули са запазени. Една EUA съответства на един тон CO₂e.')}</p>
-    ${co.registryOperatorName ? `<p class="modal-text">${registryCopy('Operator in the register', 'Оператор в регистъра')}: ${escapeHtml(co.registryOperatorName)}</p>` : ''}
-    ${co.eik ? `<p class="modal-text">${registryCopy('Company ID', 'ЕИК')}: ${escapeHtml(co.eik)}</p>` : ''}
-    ${co.registryInstallation ? `<p class="modal-text">${registryCopy('Installation in the register', 'Инсталация в регистъра')}: ${companyProfileHtml(co.registryInstallation)}</p>` : ''}
-    ${co.geography?.sourceUrl ? `<p class="modal-text"><a href="${escapeHtml(co.geography.sourceUrl)}" target="_blank" rel="noopener noreferrer">${registryCopy('Location source', 'Източник за местоположението')}</a></p>` : ''}
+    <p class="modal-text company-registry-note">${registryCopy('Source', 'Източник')}: <a href="${ClusterData.ETS_REGISTRY_URL}" target="_blank" rel="noopener noreferrer">${registryCopy('European Commission · EU ETS Union Registry', 'Европейска комисия · Регистър на Съюза по EU ETS')}</a> · 2025. ${cellNote}${registryCopy('One EUA corresponds to one tonne CO₂e.', 'Една EUA съответства на един тон CO₂e.')}</p>
+    ${companyRegistryDetails(co)}
     </div>`;
 }
 
