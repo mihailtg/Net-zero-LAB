@@ -4,7 +4,7 @@ const model = require('../carbon-model.js');
 const { auctionMarketData } = require('../infographics.js');
 const companies = require('../cluster-data.js').createCompanyRoster();
 const sites = companies.map(co => model.records(co, auctionMarketData));
-const priceScenario = { base: [80, 90, 100, 110, 120] };
+const priceScenario = { base: [80, 90, 100, 110, 120, 130, 140, 150] };
 
 test('the calculator uses the active roster, matches published 2024 values and retains missing observations', () => {
   assert.equal(sites.filter(site => site.site).length, 55);
@@ -25,7 +25,70 @@ test('the calculator uses the active roster, matches published 2024 values and r
   }
   const plant = sites.find(row => row.site === 45);
   assert.deepEqual(plant.history.at(-1).purchase, { required:5055, surplus:0, cost:371037 });
-  assert.deepEqual(model.defaults(plant,priceScenario).allowances, [15714,15681,15647,15614,15614]);
+  const scenario = model.defaults(plant,priceScenario);
+  assert.deepEqual(model.years.map(y => model.allocation(scenario,y)), [15714,15681,15647,15614,15614]);
+});
+
+test('benchmark factors are applied once and end in the applicable year', () => {
+  const state = { ...model.defaults(sites[0], priceScenario), horizon:2034, benchmark:1000,
+    emissions:1000, growth:0, reduction:10, allocationMode:'cbam' };
+  const years = [2026, ...model.extendedYears];
+  assert.deepEqual(years.map(year => model.allocation(state,year)), [975,950,900,775,515,390,265,140,0]);
+  const { rows, totals } = model.forecast(state);
+  assert.equal(rows[3].beforePurchase.cost, 485 * 110);
+  assert.equal(rows.at(-1).beforePurchase.cost, 150000);
+  assert.equal(rows.at(-1).afterPurchase.cost, 135000);
+  assert.equal(totals.saving, totals.cost - totals.afterCost);
+  state.allocationMode = 'lessExposed';
+  assert.deepEqual(years.map(year => model.allocation(state,year)), [300,225,150,75,0,0,0,0,0]);
+  assert.equal(model.forecast(state).rows[3].beforePurchase.cost, 110000);
+  assert.equal(model.forecast({...state, benchmark:''}), null);
+});
+
+test('published plans already include phase-out and only the covered portion phases out after 2030', () => {
+  for (const site of sites.filter(site => site.plan.length && site.plan.every(Number.isFinite))) {
+    const state = model.defaults(site, priceScenario);
+    assert.equal(state.allocationMode, 'plan');
+    assert.deepEqual(site.plan.map((_, i) => model.allocation(state, 2026+i)), site.plan);
+  }
+  const cement = model.defaults(sites.find(s => s.site === 57), priceScenario);
+  assert.equal(cement.cbamShare, 100);
+  assert.deepEqual(model.extendedYears.map(y => model.allocation(cement,y)),
+    [581141,550554,474088,315039,238573,162107,85642,0]);
+  const mixed = model.defaults(sites.find(s => s.site === 33), priceScenario);
+  assert.equal(mixed.cbamShare, 81.93);
+  assert.equal(model.allocation(mixed,2034), 7809);
+  assert.equal(model.allocation({...mixed, cbamShare:50},2034), 21609);
+  assert.equal(model.allocation({...mixed, cbamShare:50, residual:'zero'},2034), 0);
+  assert.equal(model.forecast({...mixed,cbamShare:101}), null);
+  assert.equal(model.estimatedShare([8176,6574,4972,3369,1767]), 0);
+});
+
+test('BG-112 retains the refinery plan through 2030 and distinguishes a later stress scenario', () => {
+  const state = model.defaults(sites.find(s => s.site === 112), priceScenario);
+  assert.equal(state.cbamShare, 0);
+  assert.equal(state.growth, -2.5);
+  const base = model.forecast(state);
+  assert.equal(base.rows.length, 5);
+  assert.equal(base.rows[0].baseline, 1310738);
+  assert.equal(base.totals.cost, 0);
+  assert.equal(model.allocation(state,2030), 1386750);
+  assert.equal(model.allocation(state,2034), 1386750);
+  const stress = model.forecast({...state, horizon:2034, residual:'zero'});
+  assert.equal(stress.rows.length, 8);
+  assert.equal(stress.rows[3].beforePurchase.cost, 0);
+  assert.equal(stress.rows[4].beforePurchase.cost, stress.rows[4].baseline * 120);
+  assert.ok(stress.totals.saving > 0);
+});
+
+test('a missing plan allows manual inputs, and a later investment stays outside the short budget', () => {
+  const state = model.defaults({history:[{year:2025, emissions:200, free:50, price:80}],plan:[]}, priceScenario);
+  assert.equal(state.allocationMode, 'manual');
+  assert.equal(model.allocation(state,2026), '');
+  const result = model.forecast({...state, start:2033, capex:1e6});
+  assert.equal(result.totals.net, 0);
+  assert.equal(result.rows[0].free, 50);
+  assert.equal(model.forecast({...state, allowances:[]}), null);
 });
 
 test('the trend is bounded and the baseline compounds over the 2026 bridge year', () => {
@@ -42,7 +105,7 @@ test('the trend is bounded and the baseline compounds over the 2026 bridge year'
 
 test('savings stop at zero purchases, operating costs start at commissioning and CAPEX is counted once', () => {
   const state = { ...model.defaults(sites[0], priceScenario), emissions:100, growth:0, reduction:60,
-    unit:'tonnes', allowances:[80,100,0,120,90], capex:1200, opex:100, start:2028 };
+    unit:'tonnes', allocationMode:'manual', allowances:[80,100,0,120,90], capex:1200, opex:100, start:2028 };
   const { rows, totals } = model.forecast(state);
   assert.deepEqual(rows.map(row => row.saved), [0,0,6000,0,1200]);
   assert.equal(totals.avoided, 240);

@@ -101,7 +101,7 @@
 #carbonCalculator .cc-reduction label { grid-template-columns: 1fr 5.3rem; align-items: center; color: var(--cc-gain); }
 #carbonCalculator .cc-row label { display:flex; align-items:center; gap:.45rem; }
 #carbonCalculator .cc-row select { width:auto; height:2.1rem; font-size:.8rem; }
-.cc-switch { display:flex; gap: .2rem; padding: .22rem; background: var(--surface-offset); border-radius: 9px; width: fit-content; max-width:100%; }
+.cc-switch { display:flex; flex-wrap:wrap; gap: .2rem; padding: .22rem; background: var(--surface-offset); border-radius: 9px; width: fit-content; max-width:100%; }
 .cc-switch button { background:transparent; color:var(--text-muted); border:0; padding:.38rem .72rem; }
 .cc-switch [aria-pressed=true] { color:var(--text); background:var(--surface); box-shadow:var(--shadow-sm); }
 .cc-legend { margin-top: 1rem; font-size:.78rem; color: var(--text-muted); }
@@ -127,8 +127,14 @@
 #ccInsight span { display:grid; gap:.15rem; }
 #ccInsight b { font-size:1.01rem; }
 #ccInsight small { flex-basis:100%; }
-.cc-price-grid { display:grid; grid-template-columns: 1.1fr repeat(5,1fr); align-items:center; gap:.5rem; font-size:.8rem; }
-#carbonCalculator .cc-price-grid label { font-size:0; gap:0; }
+#ccPolicy { margin: .85rem 0; padding: .72rem .85rem; background: var(--surface-2); border-radius:8px; font-size:.82rem; }
+.cc-milestones { display:flex; gap:.35rem 1.25rem; flex-wrap:wrap; margin:.42rem 0 .25rem; color:var(--text-muted); }
+.cc-milestones b { color:var(--text); margin-left:.25rem; font-size:.96rem; }
+#carbonCalculator .cc-rates label { font-size:0; gap:0; justify-items:end; }
+#carbonCalculator .cc-rates input { min-width:6.5rem; max-width:8rem; text-align:right; height:2rem; font-size:.85rem; }
+#carbonCalculator .cc-rates td { padding-block:.35rem; }
+#carbonCalculator .cc-rates td:nth-last-child(-n+3) { color:var(--text-muted); background:var(--surface-2); }
+#carbonCalculator .cc-rates tbody tr:nth-child(6) > * { border-top:2px solid var(--primary); }
 .cc-inset .cc-btn { justify-self:start; }
 .cc-scroll { overflow-x:auto; }
 #ccAnnual .cc-scroll { margin-top:.7rem; }
@@ -152,8 +158,6 @@
   .cc-actions { gap:.4rem; }
   .cc-btn { padding:.5rem .55rem; }
   .cc-switch button { font-size:.78rem; }
-  .cc-price-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
-  .cc-price-grid strong { grid-column:1/-1; }
   .cc-card { padding:.9rem; }
 }
 @container (max-width: 750px) {
@@ -162,9 +166,6 @@
   #ccStats .cc-stat:nth-child(3) { border:0; padding-left:0; }
   .cc-company { max-width:none; }
   .cc-three { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .cc-price-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .cc-price-grid b, .cc-price-grid strong { display:none; }
-  #carbonCalculator .cc-price-grid label { font-size:.78rem; }
   .cc-legend { gap:.5rem; }
 }
 @container (max-width: 500px) {
@@ -179,6 +180,10 @@
   .cc-switch button { padding:.32rem .4rem; font-size:.74rem; }
   .cc-legend { font-size:.7rem; }
   .cc-group > b { font-size:.68rem; }
+  .cc-extended { margin-bottom:3rem; }
+  .cc-extended .cc-group > b { transform:rotate(-55deg); top:calc(100% + .65rem); }
+  .cc-extended .cc-group:nth-last-child(-n+4) .cc-tip { left:auto; right:-.4rem; }
+  .cc-switch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
   .cc-plot { margin-left:3.85rem; }
   .cc-gridline span { font-size:.64rem; }
   .cc-group:nth-last-child(-n+2) .cc-tip { right:0; }

@@ -839,7 +839,7 @@ const I18N = {
     'section.investments.desc': 'Required CAPEX per company and decarbonization pathway toward net-zero by 2050',
     'section.investments.pill': 'Estimates · 2026',
     'section.cbam.title': 'CBAM & ETS Cost Calculator',
-    'section.cbam.desc': 'Compare the five-year cost of EU allowances with and without a technology investment.',
+    'section.cbam.desc': 'Compare EU ETS costs with and without new technology as free allocation changes through 2034.',
     'section.cluster.title': 'Cluster Analysis',
     'access.cluster.title': 'Password required',
     'access.cluster.description': 'Enter the access password to open Cluster Analysis. Access remains unlocked until you reload this page.',
@@ -940,7 +940,7 @@ const I18N = {
     'section.investments.desc': 'Необходим CAPEX по компании и пътища за декарбонизация към нетна нула до 2050 г.',
     'section.investments.pill': 'Оценки · 2026',
     'section.cbam.title': 'CBAM & ETS калкулатор',
-    'section.cbam.desc': 'Сравнете разходите за квоти през следващите пет години със и без нова технология.',
+    'section.cbam.desc': 'Сравнете разходите по EU ETS със и без нова технология при променящи се безплатни квоти до 2034 г.',
     'section.cluster.title': 'Клъстерен анализ',
     'access.cluster.title': 'Необходима е парола',
     'access.cluster.description': 'Въведете паролата за достъп до Клъстерен анализ. Секцията остава отключена до презареждане на страницата.',
@@ -1630,7 +1630,7 @@ const COMPANY_PROFILE_DETAILS = [
       'Group target: 20% Scope 1+2 reduction by 2030 vs. 2017 baseline; national strategy still under development'
     ],
     pathways:['Waste heat recovery (ORC)','Low-carbon H₂ (HTU)','Own RES (PV/wind)','Equipment modernization','CCUS (post-2035)'],
-    ets:'Full ETS coverage. Largest single ETS installation in Bulgaria. Free allocation decreasing. Key investment decisions for 2026–2031 still pending.',
+    ets:'EU ETS installation BG-112. Planned free allocation for 2026–2030 is 1,386,750 EUA per year. Refined petroleum products are on the EU carbon leakage list for this period.',
     tags:['ETS-covered','1.A.1.b','Refining','Hard-to-abate','Decisions pending'],
     netZeroLab:'Survey completed. Engaged in Net-Zero Lab research programme.',
     challenge:'Investment decisions for the 2026–2031 period not yet finalized. Business model tied to fossil fuel processing. Governance complexity (Russian ownership).'
@@ -2399,7 +2399,7 @@ const ROI_NON_CBAM_PAID_SHARE = {
   2036:0.70, 2037:0.75, 2038:0.80, 2039:0.90, 2040:1.0
 };
 
-const ROI_CBAM_COMPANIES = new Set(['Agropolychim','Neochim','Heidelberg','Holcim Bulgaria','LUKOIL Neftohim Burgas']);
+const ROI_CBAM_COMPANIES = new Set(['Agropolychim','Neochim','Heidelberg','Holcim Bulgaria']);
 const CBAM_CERTIFICATE_PRICE_2026_Q1 = 75.36;
 
 const CASHFLOW_TECH_LABELS = {
