@@ -106,7 +106,8 @@ test('saved scenarios cannot reintroduce an inactive company or its network memb
 
 test('browser loads company visibility settings before the dashboard', () => {
   const html = read('index.html');
-  assert.ok(html.indexOf('<script src="cluster-data.js">') < html.indexOf('<script src="app.js">'));
+  const appScript = html.search(/<script src="app\.js(?:\?[^"]*)?">/);
+  assert.ok(appScript >= 0 && html.indexOf('<script src="cluster-data.js">') < appScript);
   assert.match(html, /data-company="svilosa" hidden disabled/);
   assert.match(read('style.css'), /\[data-company\]\[hidden\]\s*\{\s*display:\s*none !important;/);
 });

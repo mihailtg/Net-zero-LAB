@@ -21,7 +21,7 @@
 #etsCosts small { font-size: .76rem; font-weight: 500; color: var(--text-muted); }
 #etsCosts p { font-size: .84rem; color: var(--text-muted); margin: .65rem 0; }
 #etsCosts :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-#etsCosts .ec-toolbar { display: grid; grid-template-columns: 1fr auto auto auto auto; align-items: end; gap: .75rem; }
+#etsCosts .ec-toolbar { display: grid; grid-template-columns: 1fr auto auto auto; align-items: end; gap: .75rem; }
 #etsCosts select {
   display: block;
   width: 100%;
@@ -89,7 +89,7 @@
 .ec-stats:has(:nth-child(4)) { grid-template-columns: repeat(4,minmax(0,1fr)); }
 @container (max-width: 860px) {
   .ec-stats:has(:nth-child(4)) { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  #etsCosts .ec-toolbar { grid-template-columns: repeat(4,1fr); gap: .55rem; }
+  #etsCosts .ec-toolbar { grid-template-columns: repeat(3,1fr); gap: .55rem; }
   #etsCosts .ec-toolbar label:first-child { grid-column: 1/-1; }
   .ec-stat { padding: .65rem; }
   .ec-stats { gap: .42rem; }
@@ -99,6 +99,7 @@
 @container (max-width: 640px) {
   #etsCosts .ec-card { padding: .8rem; }
   #etsCosts .ec-toolbar { grid-template-columns: 1fr 1fr; }
+  #etsCosts .ec-toolbar label { grid-column: 1/-1; }
   .ec-stats, .ec-stats:has(:nth-child(4)) { grid-template-columns: 1fr; }
   .ec-stat { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .1rem .5rem; }
   .ec-stat small { width: 100%; }

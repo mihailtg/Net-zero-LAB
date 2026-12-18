@@ -1807,8 +1807,8 @@ const COMPANY_PROFILE_DETAILS = [
       en: 'Ethanol and DDGS in 2025 · 8,800 t from coal and 6,200 t from natural gas, reported by the company',
     },
     turnover: {
-      bg: '69,736 млн. лв. за 2024 г. преди преструктурирането',
-      en: 'BGN 69.736 million in 2024 before restructuring',
+      bg: '35,655 млн. евро за 2024 г. преди преструктурирането',
+      en: '€35.655 million in 2024 before restructuring',
     },
     initiatives: [
       {

@@ -205,7 +205,8 @@ test('application language switch keeps ROI inputs, carbon price selection and l
   assert.equal(context.CoreI18n.text('Year'), 'Year');
   const source = read('index.html');
   assert.ok(source.indexOf('src="core-i18n-bg.js"') < source.indexOf('src="core-i18n.js"'));
-  assert.ok(source.indexOf('src="core-i18n.js"') < source.indexOf('src="app.js"'));
+  const appScript = source.search(/src="app\.js(?:\?[^"]*)?"/);
+  assert.ok(appScript >= 0 && source.indexOf('src="core-i18n.js"') < appScript);
 });
 
 test('Plotly display data translates while IDs, coordinates and event metadata stay intact', () => {

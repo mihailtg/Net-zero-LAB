@@ -98,6 +98,7 @@
 
   const reportId = id => id === 'ba-glass-plovdiv' || id === 'ba-glass-sofia' ? 'ba-glass' : id;
 
+  // Normalize all monetary figures to EUR (rounded to cents) for display and export.
   function buildRows(companies, market) {
     const seen = new Set();
     return companies.flatMap(company => {
@@ -108,13 +109,13 @@
       // Attach it once for the current selection regardless of the sort order.
       for (const [source, ...years] of seen.has(id) ? [] : reports[id] || []) {
         for (const [year, paid, expense, basis] of years) {
-          disclosed.set(year, { source, paid: paid == null ? null : paid * 1000,
-            expense: expense == null ? null : expense * 1000, basis, joint:id === 'ba-glass' });
+          disclosed.set(year, { source, paid: paid == null ? null : toEuro(paid * 1000, 'BGN'),
+            expense: expense == null ? null : toEuro(expense * 1000, 'BGN'), basis, joint:id === 'ba-glass' });
         }
       }
       if (!seen.has(id)) {
         for (const [year, [value, unit, scope, source]] of Object.entries(purchases[id] || {})) {
-          disclosed.set(+year, {source, ...disclosed.get(+year), purchases:convert(value,unit,'BGN'), scope});
+          disclosed.set(+year, {source, ...disclosed.get(+year), purchases:toEuro(value,unit), scope});
         }
       }
       seen.add(id);
@@ -133,13 +134,12 @@
     return { value: known.length ? cents / 100 : null, count: known.length };
   }
 
-  function convert(value, from, to) {
+  function toEuro(value, from) {
     if (!Number.isFinite(value)) return null;
-    if (from === to) return value;
-    return from === 'EUR' ? value * bgnPerEuro : value / bgnPerEuro;
+    return Math.round((from === 'EUR' ? value : value / bgnPerEuro) * 100) / 100;
   }
 
-  const initial = { company: '', year: model.baseYear, currency: 'BGN', reportsOnly: false, metric:'paid' };
+  const initial = { company: '', year: model.baseYear, reportsOnly: false, metric:'paid' };
   const state = {...initial};
   let panel, rows, companies, years, marketData;
   const bg = () => root.getLanguage() === 'bg';
@@ -149,9 +149,6 @@
   const link = (url, title) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`;
   const num = (x, decimals = 0) => Number.isFinite(x)
     ? x.toLocaleString(t('en-GB','bg-BG'), {useGrouping:'always', minimumFractionDigits:decimals, maximumFractionDigits:decimals}) : '—';
-  const currency = () => state.currency === 'EUR' ? '€' : t('BGN', 'лв.');
-  const origin = key => key === 'estimate' ? 'EUR' : 'BGN';
-  const amount = (row, key) => convert(row[key], origin(key), state.currency);
   const expenseLabel = row => ({
     net:t('net','нетен'), principal:t('settled by principal','за сметка на възложителя'),
     production:t('cost of sales','в себестойността'), surrender:t('allowance write-off','за отписване'),
@@ -192,8 +189,7 @@
     const metrics = ['paid','expense','estimate'];
     if (state.company && rows.some(r => r.scope)) metrics.splice(1,0,'purchases');
     return metrics.map(key => {
-      const { value, count } = summarize(list, key);
-      const total = convert(value, origin(key), state.currency);
+      const { value: total, count } = summarize(list, key);
       const unit = state.year ? t('companies','компании') : state.company ? t('years','години') : t('records','записа');
       const coverage = !count ? t('No available data','Няма налични данни')
         : key === 'paid' && state.company && list.some(r => r.joint) ? jointLabel()
@@ -202,7 +198,7 @@
         : `${t('Data for', 'Данни за')} ${count} ${t('of','от')} ${list.length} ${unit}`;
       return `<button type="button" class="ec-stat" data-ec-metric="${key}" aria-pressed="${key === state.metric}">
         <span>${l[key]}</span>
-        <strong>${total == null ? '—' : num(total, 2) + ' ' + currency()}</strong>
+        <strong>${total == null ? '—' : num(total, 2) + ' €'}</strong>
         <small>${coverage}</small></button>`;
     }).join('');
   }
@@ -213,7 +209,7 @@
     const contributors = new Set(selected.filter(row => Number.isFinite(row[metric])).map(row => name(row.company)));
     const series = years.map(year => {
       const { value, count } = summarize(selected.filter(r => r.year === year), metric);
-      return { year, count, value:convert(value, origin(metric), state.currency) };
+      return { year, count, value };
     });
     const peak = Math.max(1, ...series.map(point => point.value || 0));
     const scale = peak >= 1e6 ? 1e6 : peak >= 1000 ? 1000 : 1;
@@ -224,13 +220,13 @@
     const heading = [labels()[metric], contributors.size === 1 && !joint && esc([...contributors][0]), scope].filter(Boolean).join(' · ');
     const chart = series.map(({year, count, value}) => {
       const title = year + ' · ' + (value == null ? t('No data','Няма данни') :
-        num(value,2) + ' ' + currency() + ' · ' + t('Companies','Компании') + ' ' + count);
+        num(value,2) + ' € · ' + t('Companies','Компании') + ' ' + count);
       const label = value > 0 && value / scale < 0.1 ? '&lt;' + num(0.1,1) : num(value == null ? null : value / scale, value ? 1 : 0);
       return `<button type="button" class="ec-bar" data-year="${year}" aria-pressed="${state.year === year}"
           title="${esc(title)}" aria-label="${esc(title)}">
           <span>${label}</span><i style="height:${value ? Math.max(1, value / peak * 72) : 0}%"></i><b>${year}</b></button>`;
     }).join('');
-    return `<div class="ec-chart-heading"><h2>${heading} · ${units}${currency()}</h2>
+    return `<div class="ec-chart-heading"><h2>${heading} · ${units}€</h2>
       <small>${t('Select a measure above or a year below.', 'Изберете показател горе или година от графиката.')}</small></div>
       ${contributors.size ? `<div class="ec-chart" aria-label="${heading}" role="group">${chart}</div>`
         : `<div class="ec-empty">${t('No figures for this measure.', 'Няма данни за този показател.')}</div>`}`;
@@ -238,8 +234,7 @@
 
   function table(list) {
     const l = labels();
-    const unit = currency();
-    const money = key => l[key] + ' · ' + unit;
+    const money = key => l[key] + ' · €';
     const columns = [state.company ? l.year : l.company, money('paid'), money('purchases'), money('expense'), l.source,
       money('estimate'), l.shortfall + ' · EUA', l.emissions + ' · t CO₂e', l.free + ' · EUA', '€/EUA'];
     const body = list.map(row => {
@@ -247,12 +242,12 @@
         `<button type="button" data-company="${esc(row.company.id)}">${esc(name(row.company))}</button>
         <small>${[!state.year ? row.year : '', row.site ? 'BG-' + row.site : ''].filter(Boolean).join(' · ')}</small>`;
       return `<tr><th scope="row">${first}</th>
-        <td>${num(amount(row, 'paid'),2)}${row.joint ? `<small>${jointLabel()}</small>` : ''}</td>
-        <td>${num(amount(row,'purchases'),2)}${row.scope ? `<small>${scopeLabel(row)}</small>` : ''}</td>
-        <td>${num(amount(row, 'expense'),2)}${row.basis ? `<small>${expenseLabel(row)}</small>` : ''}</td>
+        <td>${num(row.paid,2)}${row.joint ? `<small>${jointLabel()}</small>` : ''}</td>
+        <td>${num(row.purchases,2)}${row.scope ? `<small>${scopeLabel(row)}</small>` : ''}</td>
+        <td>${num(row.expense,2)}${row.basis ? `<small>${expenseLabel(row)}</small>` : ''}</td>
         <td>${row.source ? link(row.source, row.scope?.startsWith('chp') ? t('EWRC','КЕВР') : l.source) : '—'}
           ${row.joint ? `<small>${link(noteSource(row),t('Note 7','Бел. 7'))}</small>` : ''}</td>
-        <td>${num(amount(row, 'estimate'),2)}</td><td>${num(row.shortfall)}</td>
+        <td>${num(row.estimate,2)}</td><td>${num(row.shortfall)}</td>
         <td>${num(row.emissions)}</td><td>${num(row.free)}</td><td>${num(row.price,2)}</td></tr>`;
     }).join('');
     return `<div class="ec-table" role="region" aria-label="${l.company} · EU ETS" tabindex="0">
@@ -268,8 +263,8 @@
         '„Платено за квоти“ е паричният поток за покупка на квоти, оповестен от дружеството за годината. „Отчетен разход“ е стойността в отчета за доходите. „Лукойл“ публикува нетен разход за 2024–2025 г. През 2021 г. разликата е за сметка на възложителя по договора за преработка. Колоните измерват различни величини и не се събират.')}</p>
       <p>${t('Estimated cost = max(0, verified emissions − total free allowances) × the annual average auction price from Infographics. The estimate covers the indicated installation for the emissions year. It excludes banked allowances, negotiated prices and payment timing. Company accounts may cover more installations.',
         'Оценката е недостигът на квоти по средната годишна тръжна цена от „Инфографики“. Недостигът е положителната разлика между верифицираните емисии и общото безплатно разпределение за посочената инсталация през годината на емисиите. Оценката не отчита натрупани квоти, договорени цени и момент на плащане. Фирменият отчет може да включва повече инсталации.')}</p>
-      <p>${t('Disclosures are in BGN or EUR. Auction prices are in EUR. Values use 1 EUR = 1.95583 BGN. Totals include only available observations and coverage varies by year. The chart always shows all years for the selected company or the entire roster.',
-        'Данните от отчетите са в левове или евро, а тръжните цени са в евро. Преизчислението е по курс 1 евро = 1,95583 лв. Сумите включват само наличните данни и обхватът се променя по години. Графиката показва всички години за избраната компания или за целия списък.')}</p>
+      <p>${t('All amounts are in EUR. Historical BGN amounts are converted at the fixed rate of 1 EUR = 1.95583 BGN. Totals include only available observations and coverage varies by year. The chart always shows all years for the selected company or the entire roster.',
+        'Всички суми са в евро. Историческите стойности в левове са преизчислени по фиксирания курс 1 евро = 1,95583 лв. Сумите включват само наличните данни и обхватът се променя по години. Графиката показва всички години за избраната компания или за целия списък.')}</p>
       <div class="ec-links">${link(root.ClusterData.ETS_REGISTRY_URL,t('Union Registry','Регистър на ЕС'))}
         ${link('https://doi.org/10.5281/zenodo.24013118','J. Abrell · EU ETS Data Package · 06.11.2026')}
         ${link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}
@@ -292,7 +287,6 @@
       <div class="ec-toolbar">
         <label>${l.company}<select id="ecCompany">${options([['', l.all], ...companies.map(co => [co.id, name(co)])], state.company)}</select></label>
         <label>${l.year}<select id="ecYear">${options([[0, l.period], ...years.slice().reverse().map(y => [y,y])], state.year)}</select></label>
-        <label>${t('Currency','Валута')}<select id="ecCurrency">${options([['BGN',t('BGN','Лева')],['EUR',t('EUR','Евро')]],state.currency)}</select></label>
         <button type="button" class="cc-btn" id="ecReset">${t('Reset','Нулирай')}</button>
         <button type="button" class="cc-btn cc-primary" id="ecCsv" ${list.length ? '' : 'disabled'}>${t('Export CSV','Изтегли CSV')}</button>
       </div>
@@ -316,12 +310,12 @@
 
   function exportCsv(list) {
     const l = labels();
-    const unit = ' · ' + state.currency;
+    const unit = ' · EUR';
     const header = [l.company,t('Installation','Инсталация'),l.year,l.paid + unit,l.expense + unit,
       t('Expense basis','Вид разход'),l.purchases + unit,t('Scope','Обхват'),l.source,l.estimate + unit,l.shortfall + ' · EUA',
       l.emissions + ' · t CO₂e',l.free + ' · EUA','€/EUA',t('Additional source','Допълнителен източник')];
-    const data = list.map(r => [name(r.company), r.site ? 'BG-' + r.site : '', r.year, amount(r,'paid'), amount(r,'expense'),
-      expenseLabel(r), amount(r,'purchases'), r.joint ? jointLabel() : scopeLabel(r), r.source, amount(r,'estimate'), r.shortfall, r.emissions, r.free, r.price, noteSource(r)]);
+    const data = list.map(r => [name(r.company), r.site ? 'BG-' + r.site : '', r.year, r.paid, r.expense,
+      expenseLabel(r), r.purchases, r.joint ? jointLabel() : scopeLabel(r), r.source, r.estimate, r.shortfall, r.emissions, r.free, r.price, noteSource(r)]);
     const cell = v => {
       if (typeof v === 'number') return v.toLocaleString(t('en-GB','bg-BG'), {useGrouping:false,maximumFractionDigits:2});
       return '"' + String(v ?? '').replace(/^[=+@-]/, match => "'" + match).replaceAll('"','""') + '"';
@@ -330,7 +324,7 @@
     const url = URL.createObjectURL(new Blob(['\ufeff',csv], { type:'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `EU-ETS-${state.company || 'all'}-${state.year || years[0] + '-' + years.at(-1)}-${state.currency}.csv`;
+    a.download = `EU-ETS-${state.company || 'all'}-${state.year || years[0] + '-' + years.at(-1)}-EUR.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -348,7 +342,6 @@
     const {id, value, checked} = event.target;
     if (id === 'ecCompany') chooseCompany(value);
     else if (id === 'ecYear') state.year = Number(value);
-    else if (id === 'ecCurrency') state.currency = value;
     else if (id === 'ecReportsOnly') state.reportsOnly = checked;
     else return;
     draw();
@@ -391,5 +384,5 @@
     years = [...new Set(rows.map(r => r.year))].sort((a,b) => a - b);
     draw();
   }
-  return { render, buildRows, summarize, convert };
+  return { render, buildRows, summarize, toEuro };
 });
