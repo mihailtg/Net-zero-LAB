@@ -51,6 +51,35 @@ test('payments and accounting expenses are independently sourced and keep explic
   }
 });
 
+test('BA Glass cash is shared by both sites and counted once in every selection', () => {
+  const sites = companies.filter(co => co.id.startsWith('ba-glass-'));
+  assert.equal(sites.length,2);
+  for (const roster of [sites, [...sites].reverse(), [sites[0]], [sites[1]]]) {
+    const data = costs.buildRows(roster, auctionMarketData);
+    assert.deepEqual(costs.summarize(data,'paid'), {count:2, value:31626000});
+    assert.deepEqual(data.filter(r => r.joint).map(r => [r.year,r.paid]), [[2022,658000],[2023,30968000]]);
+  }
+});
+
+test('partial purchases and reported expenses do not enter cash totals', () => {
+  for (const r of rows.filter(r => r.scope)) {
+    assert.equal(r.paid,null);
+    assert.ok(Number.isFinite(r.purchases));
+    assert.match(r.source,/^https:\/\//);
+  }
+  assert.equal(row('kcm',2024).purchases,0);
+  assert.equal(row('kcm',2025).purchases,null);
+  assert.equal(row('kcm',2025).expense,0);
+  assert.equal(row('solvay',2024).purchases,3801000);
+  assert.equal(row('solvay',2024).scope,'related');
+  assert.equal(row('zaharni-zavodi',2024).purchases,396000);
+  assert.equal(costs.convert(row('zaharni-zavodi',2025).purchases,'BGN','EUR'),506000);
+  assert.equal(row('rubin',2024).expense,3800000);
+  assert.equal(row('amylum',2022).expense,7362000);
+  assert.equal(row('keros',2024).expense,5000);
+  assert.deepEqual(costs.summarize(rows.filter(r => r.year === 2023),'paid'),{count:2,value:35609000});
+});
+
 test('EU estimates in euros and financial reports in BGN convert only once', () => {
   assert.equal(costs.convert(195583,'BGN','EUR'), 100000);
   assert.equal(costs.convert(100000,'EUR','BGN'), 195583);

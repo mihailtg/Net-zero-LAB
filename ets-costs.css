@@ -76,7 +76,8 @@
 .ec-table tbody tr:hover { background: var(--surface-2); }
 .ec-table td { white-space: nowrap; }
 .ec-table td:nth-child(2) { color: var(--ec-paid); font-weight: 750; }
-.ec-table td:nth-child(5) { border-left: 1px solid var(--border); font-weight: 650; }
+.ec-table td:nth-child(6) { border-left: 1px solid var(--border); font-weight: 650; }
+.ec-table td small { white-space: normal; max-width: 10rem; line-height: 1.25; }
 .ec-table small { display: block; }
 .ec-table button { font: inherit; background: transparent; padding: 0; border: 0; text-align: left; }
 .ec-table button, .ec-table a, .ec-links a { color: var(--primary); font-weight: 650; }
@@ -85,7 +86,9 @@
 #etsCosts summary { font-size: .87rem; cursor: pointer; font-weight: 700; }
 .ec-links { justify-content: start; font-size: .8rem; }
 .ec-empty { padding: 1.5rem 0; text-align: center; font-size: .88rem; }
+.ec-stats:has(:nth-child(4)) { grid-template-columns: repeat(4,minmax(0,1fr)); }
 @container (max-width: 860px) {
+  .ec-stats:has(:nth-child(4)) { grid-template-columns: repeat(2,minmax(0,1fr)); }
   #etsCosts .ec-toolbar { grid-template-columns: repeat(4,1fr); gap: .55rem; }
   #etsCosts .ec-toolbar label:first-child { grid-column: 1/-1; }
   .ec-stat { padding: .65rem; }
@@ -96,7 +99,7 @@
 @container (max-width: 640px) {
   #etsCosts .ec-card { padding: .8rem; }
   #etsCosts .ec-toolbar { grid-template-columns: 1fr 1fr; }
-  .ec-stats { grid-template-columns: 1fr; }
+  .ec-stats, .ec-stats:has(:nth-child(4)) { grid-template-columns: 1fr; }
   .ec-stat { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .1rem .5rem; }
   .ec-stat small { width: 100%; }
   .ec-bar { font-size: .67rem; height: 7.5rem; }
